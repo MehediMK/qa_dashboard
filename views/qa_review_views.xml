@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_qa_review" model="ir.actions.act_window">
+        <field name="name">All Reviews</field>
+        <field name="res_model">qa.review</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_qa_review_pending" model="ir.actions.act_window">
+        <field name="name">Pending Reviews</field>
+        <field name="res_model">qa.review</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'pending')]</field>
+    </record>
+    <record id="action_qa_review_approved" model="ir.actions.act_window">
+        <field name="name">Approved Reviews</field>
+        <field name="res_model">qa.review</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'approved')]</field>
+    </record>
+    <record id="action_qa_review_changes" model="ir.actions.act_window">
+        <field name="name">Changes Requested</field>
+        <field name="res_model">qa.review</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'changes_requested')]</field>
+    </record>
+    <record id="action_qa_review_history" model="ir.actions.act_window">
+        <field name="name">Review History</field>
+        <field name="res_model">qa.review.history</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="view_qa_review_list" model="ir.ui.view">
+        <field name="name">qa.review.list</field>
+        <field name="model">qa.review</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'approved'" decoration-danger="state == 'changes_requested'" decoration-warning="state == 'pending'" decoration-info="state == 'overridden'">
+                <field name="name"/>
+                <field name="run_id"/>
+                <field name="project_id"/>
+                <field name="reviewer_id" widget="many2one_avatar_user"/>
+                <field name="requested_by_id" widget="many2one_avatar_user"/>
+                <field name="state" widget="badge"/>
+                <field name="original_pass_rate"/>
+                <field name="blocking_comment_count"/>
+                <field name="reviewed_at"/>
+                <field name="due_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_qa_review_form" model="ir.ui.view">
+        <field name="name">qa.review.form</field>
+        <field name="model">qa.review</field>
+        <field name="arch" type="xml">
+            <form string="QA Review">
+                <header>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary" groups="qa_dashboard.group_qa_lead,qa_dashboard.group_qa_admin" invisible="state != 'pending'"/>
+                    <button name="action_request_changes" type="object" string="Request Changes" class="btn-warning" groups="qa_dashboard.group_qa_lead,qa_dashboard.group_qa_admin" invisible="state != 'pending'"/>
+                    <button name="action_escalate" type="object" string="Escalate" groups="qa_dashboard.group_qa_lead,qa_dashboard.group_qa_admin" invisible="state != 'pending'"/>
+                    <button name="action_override" type="object" string="Override Outcome" class="btn-danger" groups="qa_dashboard.group_qa_lead,qa_dashboard.group_qa_admin" invisible="state not in ('pending', 'escalated')"/>
+                    <button name="action_add_comment" type="object" string="Add Comment" class="btn-secondary"/>
+                    <button name="action_open_run" type="object" string="Open Run" class="btn-secondary"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,approved,changes_requested"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="run_id"/>
+                            <field name="project_id"/>
+                            <field name="reviewer_id" widget="many2one_avatar_user"/>
+                            <field name="requested_by_id" widget="many2one_avatar_user"/>
+                            <field name="due_date"/>
+                            <field name="reviewed_at"/>
+                        </group>
+                        <group>
+                            <field name="original_pass_rate"/>
+                            <field name="original_run_status"/>
+                            <field name="override_result"/>
+                            <field name="comment_count"/>
+                            <field name="blocking_comment_count"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="decision_note" placeholder="Review decision, requested changes or mandatory override justification"/>
+                    </group>
+                    <notebook>
+                        <page string="Comments">
+                            <field name="comment_ids">
+                                <list editable="bottom">
+                                    <field name="create_date"/>
+                                    <field name="author_id"/>
+                                    <field name="result_id"/>
+                                    <field name="step_id"/>
+                                    <field name="comment"/>
+                                    <field name="is_blocking"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="History">
+                            <field name="history_ids" readonly="1">
+                                <list>
+                                    <field name="create_date"/>
+                                    <field name="action"/>
+                                    <field name="from_state"/>
+                                    <field name="to_state"/>
+                                    <field name="user_id"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_qa_review_search" model="ir.ui.view">
+        <field name="name">qa.review.search</field>
+        <field name="model">qa.review</field>
+        <field name="arch" type="xml">
+            <search string="Search Reviews">
+                <field name="name"/>
+                <field name="run_id"/>
+                <field name="project_id"/>
+                <field name="reviewer_id"/>
+                <filter name="pending" string="Pending" domain="[('state', '=', 'pending')]"/>
+                <filter name="my_reviews" string="Assigned to Me" domain="[('reviewer_id', '=', uid)]"/>
+                <group>
+                    <filter name="group_state" string="State" context="{'group_by': 'state'}"/>
+                    <filter name="group_project" string="Project" context="{'group_by': 'project_id'}"/>
+                    <filter name="group_reviewer" string="Reviewer" context="{'group_by': 'reviewer_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_qa_review_history_list" model="ir.ui.view">
+        <field name="name">qa.review.history.list</field>
+        <field name="model">qa.review.history</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false">
+                <field name="create_date"/>
+                <field name="review_id"/>
+                <field name="action"/>
+                <field name="from_state"/>
+                <field name="to_state"/>
+                <field name="user_id"/>
+                <field name="note"/>
+            </list>
+        </field>
+    </record>
+</odoo>

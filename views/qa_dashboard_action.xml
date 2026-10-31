@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_qa_dashboard" model="ir.actions.client">
+        <field name="name">QA Overview</field>
+        <field name="tag">qa_dashboard.dashboard</field>
+        <field name="params">{}</field>
+    </record>
+
+    <record id="action_qa_dashboard_project" model="ir.actions.client">
+        <field name="name">Project Quality Overview</field>
+        <field name="tag">qa_dashboard.dashboard</field>
+        <field name="params">{}</field>
+    </record>
+</odoo>

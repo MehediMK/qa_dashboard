@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <record id="module_category_qa" model="ir.module.category">
+            <field name="name">Quality Assurance</field>
+            <field name="description">QA Dashboard roles and permissions</field>
+            <field name="sequence">30</field>
+        </record>
+
+        <record id="privilege_qa" model="res.groups.privilege">
+            <field name="name">Quality Assurance</field>
+            <field name="category_id" ref="module_category_qa"/>
+            <field name="sequence">30</field>
+        </record>
+
+        <record id="group_qa_viewer" model="res.groups">
+            <field name="name">Product Manager / Viewer</field>
+            <field name="privilege_id" ref="privilege_qa"/>
+            <field name="comment">Read-only access to projects the user belongs to.</field>
+        </record>
+
+        <record id="group_qa_engineer" model="res.groups">
+            <field name="name">QA Engineer</field>
+            <field name="privilege_id" ref="privilege_qa"/>
+            <field name="implied_ids" eval="[(4, ref('group_qa_viewer'))]"/>
+            <field name="comment">Create and execute tests for assigned projects.</field>
+        </record>
+
+        <record id="group_qa_lead" model="res.groups">
+            <field name="name">QA Team Lead</field>
+            <field name="privilege_id" ref="privilege_qa"/>
+            <field name="implied_ids" eval="[(4, ref('group_qa_engineer'))]"/>
+            <field name="comment">Review executions, approve test cases and override results.</field>
+        </record>
+
+        <record id="group_qa_automation" model="res.groups">
+            <field name="name">Automation Engineer</field>
+            <field name="privilege_id" ref="privilege_qa"/>
+            <field name="implied_ids" eval="[(4, ref('group_qa_engineer'))]"/>
+            <field name="comment">Manage automation runs and generated scripts.</field>
+        </record>
+
+        <record id="group_qa_developer" model="res.groups">
+            <field name="name">Developer</field>
+            <field name="privilege_id" ref="privilege_qa"/>
+            <field name="implied_ids" eval="[(4, ref('group_qa_viewer'))]"/>
+            <field name="comment">Read QA data and work on assigned defects.</field>
+        </record>
+
+        <record id="group_qa_admin" model="res.groups">
+            <field name="name">QA Administrator</field>
+            <field name="privilege_id" ref="privilege_qa"/>
+            <field name="implied_ids" eval="[(4, ref('group_qa_lead')), (4, ref('group_qa_automation'))]"/>
+            <field name="comment">Full QA configuration, integrations and security administration.</field>
+        </record>
+
+        <!-- Make the application usable immediately after installation. -->
+        <!-- The QA administrator group is granted to the admin user by the
+             post-install hook so upgrades never overwrite manual assignments. -->
+
+        <!-- Company isolation -->
+        <record id="rule_qa_project_company" model="ir.rule">
+            <field name="name">QA Project: multi-company</field>
+            <field name="model_id" ref="model_qa_project"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="global" eval="True"/>
+        </record>
+        <record id="rule_qa_website_company" model="ir.rule">
+            <field name="name">QA Website: multi-company</field>
+            <field name="model_id" ref="model_qa_website"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="global" eval="True"/>
+        </record>
+        <record id="rule_qa_environment_company" model="ir.rule">
+            <field name="name">QA Environment: multi-company</field>
+            <field name="model_id" ref="model_qa_environment"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="global" eval="True"/>
+        </record>
+        <record id="rule_qa_module_company" model="ir.rule">
+            <field name="name">QA Module: multi-company</field>
+            <field name="model_id" ref="model_qa_module"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="global" eval="True"/>
+        </record>
+        <record id="rule_qa_suite_company" model="ir.rule">
+            <field name="name">QA Suite: multi-company</field>
+            <field name="model_id" ref="model_qa_test_suite"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="global" eval="True"/>
+        </record>
+        <record id="rule_qa_case_company" model="ir.rule">
+            <field name="name">QA Case: multi-company</field>
+            <field name="model_id" ref="model_qa_test_case"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="global" eval="True"/>
+        </record>
+        <record id="rule_qa_run_company" model="ir.rule">
+            <field name="name">QA Run: multi-company</field>
+            <field name="model_id" ref="model_qa_test_run"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="global" eval="True"/>
+        </record>
+        <record id="rule_qa_result_company" model="ir.rule">
+            <field name="name">QA Result: multi-company</field>
+            <field name="model_id" ref="model_qa_test_result"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="global" eval="True"/>
+        </record>
+        <record id="rule_qa_bug_company" model="ir.rule">
+            <field name="name">QA Bug: multi-company</field>
+            <field name="model_id" ref="model_qa_bug"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="global" eval="True"/>
+        </record>
+        <record id="rule_qa_review_company" model="ir.rule">
+            <field name="name">QA Review: multi-company</field>
+            <field name="model_id" ref="model_qa_review"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="global" eval="True"/>
+        </record>
+        <record id="rule_qa_requirement_company" model="ir.rule">
+            <field name="name">QA Requirement: multi-company</field>
+            <field name="model_id" ref="model_qa_requirement"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="global" eval="True"/>
+        </record>
+        <record id="rule_qa_report_company" model="ir.rule">
+            <field name="name">QA Report: multi-company</field>
+            <field name="model_id" ref="model_qa_report"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="global" eval="True"/>
+        </record>
+        <record id="rule_qa_integration_company" model="ir.rule">
+            <field name="name">QA Integration: multi-company</field>
+            <field name="model_id" ref="model_qa_integration"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="global" eval="True"/>
+        </record>
+        <record id="rule_qa_webhook_company" model="ir.rule">
+            <field name="name">QA Webhook: multi-company</field>
+            <field name="model_id" ref="model_qa_webhook"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="global" eval="True"/>
+        </record>
+        <record id="rule_qa_worker_company" model="ir.rule">
+            <field name="name">QA Worker: multi-company</field>
+            <field name="model_id" ref="model_qa_execution_worker"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="global" eval="True"/>
+        </record>
+
+        <!-- Project membership rules -->
+        <record id="rule_qa_project_member" model="ir.rule">
+            <field name="name">QA Project: member access</field>
+            <field name="model_id" ref="model_qa_project"/>
+            <field name="domain_force">['|', '|', ('member_user_ids', 'in', [user.id]), ('qa_lead_id', '=', user.id), ('owner_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_viewer'))]"/>
+        </record>
+        <record id="rule_qa_project_lead_all" model="ir.rule">
+            <field name="name">QA Project: lead and admin access</field>
+            <field name="model_id" ref="model_qa_project"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_lead')), (4, ref('group_qa_admin'))]"/>
+        </record>
+
+        <record id="rule_qa_website_member" model="ir.rule">
+            <field name="name">QA Website: member access</field>
+            <field name="model_id" ref="model_qa_website"/>
+            <field name="domain_force">['|', '|', ('project_id.member_user_ids', 'in', [user.id]), ('project_id.qa_lead_id', '=', user.id), ('project_id.owner_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_viewer'))]"/>
+        </record>
+        <record id="rule_qa_website_lead_all" model="ir.rule">
+            <field name="name">QA Website: lead and admin access</field>
+            <field name="model_id" ref="model_qa_website"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_lead')), (4, ref('group_qa_admin'))]"/>
+        </record>
+
+        <record id="rule_qa_environment_member" model="ir.rule">
+            <field name="name">QA Environment: member access</field>
+            <field name="model_id" ref="model_qa_environment"/>
+            <field name="domain_force">['|', '|', ('project_id.member_user_ids', 'in', [user.id]), ('project_id.qa_lead_id', '=', user.id), ('project_id.owner_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_viewer'))]"/>
+        </record>
+        <record id="rule_qa_environment_lead_all" model="ir.rule">
+            <field name="name">QA Environment: lead and admin access</field>
+            <field name="model_id" ref="model_qa_environment"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_lead')), (4, ref('group_qa_admin'))]"/>
+        </record>
+
+        <record id="rule_qa_module_member" model="ir.rule">
+            <field name="name">QA Module: member access</field>
+            <field name="model_id" ref="model_qa_module"/>
+            <field name="domain_force">['|', '|', ('project_id.member_user_ids', 'in', [user.id]), ('project_id.qa_lead_id', '=', user.id), ('project_id.owner_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_viewer'))]"/>
+        </record>
+        <record id="rule_qa_module_lead_all" model="ir.rule">
+            <field name="name">QA Module: lead and admin access</field>
+            <field name="model_id" ref="model_qa_module"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_lead')), (4, ref('group_qa_admin'))]"/>
+        </record>
+
+        <record id="rule_qa_suite_member" model="ir.rule">
+            <field name="name">QA Suite: member access</field>
+            <field name="model_id" ref="model_qa_test_suite"/>
+            <field name="domain_force">['|', '|', ('project_id.member_user_ids', 'in', [user.id]), ('project_id.qa_lead_id', '=', user.id), ('project_id.owner_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_viewer'))]"/>
+        </record>
+        <record id="rule_qa_suite_lead_all" model="ir.rule">
+            <field name="name">QA Suite: lead and admin access</field>
+            <field name="model_id" ref="model_qa_test_suite"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_lead')), (4, ref('group_qa_admin'))]"/>
+        </record>
+
+        <record id="rule_qa_case_member" model="ir.rule">
+            <field name="name">QA Case: member access</field>
+            <field name="model_id" ref="model_qa_test_case"/>
+            <field name="domain_force">['|', '|', ('project_id.member_user_ids', 'in', [user.id]), ('project_id.qa_lead_id', '=', user.id), ('project_id.owner_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_viewer'))]"/>
+        </record>
+        <record id="rule_qa_case_lead_all" model="ir.rule">
+            <field name="name">QA Case: lead and admin access</field>
+            <field name="model_id" ref="model_qa_test_case"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_lead')), (4, ref('group_qa_admin'))]"/>
+        </record>
+
+        <record id="rule_qa_case_version_member" model="ir.rule">
+            <field name="name">QA Case Version: member access</field>
+            <field name="model_id" ref="model_qa_test_case_version"/>
+            <field name="domain_force">['|', '|', ('case_id.project_id.member_user_ids', 'in', [user.id]), ('case_id.project_id.qa_lead_id', '=', user.id), ('case_id.project_id.owner_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_viewer'))]"/>
+        </record>
+        <record id="rule_qa_case_version_lead_all" model="ir.rule">
+            <field name="name">QA Case Version: lead and admin access</field>
+            <field name="model_id" ref="model_qa_test_case_version"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_lead')), (4, ref('group_qa_admin'))]"/>
+        </record>
+
+        <record id="rule_qa_step_member" model="ir.rule">
+            <field name="name">QA Step: member access</field>
+            <field name="model_id" ref="model_qa_test_step"/>
+            <field name="domain_force">['|', '|', ('case_id.project_id.member_user_ids', 'in', [user.id]), ('case_id.project_id.qa_lead_id', '=', user.id), ('case_id.project_id.owner_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_viewer'))]"/>
+        </record>
+        <record id="rule_qa_step_lead_all" model="ir.rule">
+            <field name="name">QA Step: lead and admin access</field>
+            <field name="model_id" ref="model_qa_test_step"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_lead')), (4, ref('group_qa_admin'))]"/>
+        </record>
+
+        <record id="rule_qa_run_member" model="ir.rule">
+            <field name="name">QA Run: member access</field>
+            <field name="model_id" ref="model_qa_test_run"/>
+            <field name="domain_force">['|', '|', ('project_id.member_user_ids', 'in', [user.id]), ('project_id.qa_lead_id', '=', user.id), ('project_id.owner_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_viewer'))]"/>
+        </record>
+        <record id="rule_qa_run_lead_all" model="ir.rule">
+            <field name="name">QA Run: lead and admin access</field>
+            <field name="model_id" ref="model_qa_test_run"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_lead')), (4, ref('group_qa_admin'))]"/>
+        </record>
+
+        <record id="rule_qa_result_member" model="ir.rule">
+            <field name="name">QA Result: member access</field>
+            <field name="model_id" ref="model_qa_test_result"/>
+            <field name="domain_force">['|', '|', ('project_id.member_user_ids', 'in', [user.id]), ('project_id.qa_lead_id', '=', user.id), ('project_id.owner_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_viewer'))]"/>
+        </record>
+        <record id="rule_qa_result_lead_all" model="ir.rule">
+            <field name="name">QA Result: lead and admin access</field>
+            <field name="model_id" ref="model_qa_test_result"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_lead')), (4, ref('group_qa_admin'))]"/>
+        </record>
+
+        <record id="rule_qa_step_execution_member" model="ir.rule">
+            <field name="name">QA Step Execution: member access</field>
+            <field name="model_id" ref="model_qa_step_execution"/>
+            <field name="domain_force">['|', '|', ('result_id.project_id.member_user_ids', 'in', [user.id]), ('result_id.project_id.qa_lead_id', '=', user.id), ('result_id.project_id.owner_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_viewer'))]"/>
+        </record>
+        <record id="rule_qa_step_execution_lead_all" model="ir.rule">
+            <field name="name">QA Step Execution: lead and admin access</field>
+            <field name="model_id" ref="model_qa_step_execution"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_lead')), (4, ref('group_qa_admin'))]"/>
+        </record>
+
+        <record id="rule_qa_log_member" model="ir.rule">
+            <field name="name">QA Log: member access</field>
+            <field name="model_id" ref="model_qa_execution_log"/>
+            <field name="domain_force">['|', '|', ('run_id.project_id.member_user_ids', 'in', [user.id]), ('run_id.project_id.qa_lead_id', '=', user.id), ('run_id.project_id.owner_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_viewer'))]"/>
+        </record>
+        <record id="rule_qa_log_lead_all" model="ir.rule">
+            <field name="name">QA Log: lead and admin access</field>
+            <field name="model_id" ref="model_qa_execution_log"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_lead')), (4, ref('group_qa_admin'))]"/>
+        </record>
+
+        <record id="rule_qa_artifact_member" model="ir.rule">
+            <field name="name">QA Artifact: member access</field>
+            <field name="model_id" ref="model_qa_test_artifact"/>
+            <field name="domain_force">['|', '|', ('run_id.project_id.member_user_ids', 'in', [user.id]), ('run_id.project_id.qa_lead_id', '=', user.id), ('run_id.project_id.owner_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_viewer'))]"/>
+        </record>
+        <record id="rule_qa_artifact_lead_all" model="ir.rule">
+            <field name="name">QA Artifact: lead and admin access</field>
+            <field name="model_id" ref="model_qa_test_artifact"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_lead')), (4, ref('group_qa_admin'))]"/>
+        </record>
+
+        <record id="rule_qa_review_member" model="ir.rule">
+            <field name="name">QA Review: member access</field>
+            <field name="model_id" ref="model_qa_review"/>
+            <field name="domain_force">['|', '|', ('project_id.member_user_ids', 'in', [user.id]), ('project_id.qa_lead_id', '=', user.id), ('project_id.owner_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_viewer'))]"/>
+        </record>
+        <record id="rule_qa_review_lead_all" model="ir.rule">
+            <field name="name">QA Review: lead and admin access</field>
+            <field name="model_id" ref="model_qa_review"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_lead')), (4, ref('group_qa_admin'))]"/>
+        </record>
+
+        <record id="rule_qa_bug_member" model="ir.rule">
+            <field name="name">QA Bug: member access</field>
+            <field name="model_id" ref="model_qa_bug"/>
+            <field name="domain_force">['|', '|', ('project_id.member_user_ids', 'in', [user.id]), ('project_id.qa_lead_id', '=', user.id), ('project_id.owner_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_viewer'))]"/>
+        </record>
+        <record id="rule_qa_bug_lead_all" model="ir.rule">
+            <field name="name">QA Bug: lead and admin access</field>
+            <field name="model_id" ref="model_qa_bug"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_lead')), (4, ref('group_qa_admin'))]"/>
+        </record>
+
+        <record id="rule_qa_requirement_member" model="ir.rule">
+            <field name="name">QA Requirement: member access</field>
+            <field name="model_id" ref="model_qa_requirement"/>
+            <field name="domain_force">['|', '|', ('project_id.member_user_ids', 'in', [user.id]), ('project_id.qa_lead_id', '=', user.id), ('project_id.owner_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_viewer'))]"/>
+        </record>
+        <record id="rule_qa_requirement_lead_all" model="ir.rule">
+            <field name="name">QA Requirement: lead and admin access</field>
+            <field name="model_id" ref="model_qa_requirement"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_lead')), (4, ref('group_qa_admin'))]"/>
+        </record>
+
+        <record id="rule_qa_report_member" model="ir.rule">
+            <field name="name">QA Report: member access</field>
+            <field name="model_id" ref="model_qa_report"/>
+            <field name="domain_force">['|', ('project_id', '=', False), '|', '|', ('project_id.member_user_ids', 'in', [user.id]), ('project_id.qa_lead_id', '=', user.id), ('project_id.owner_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_viewer'))]"/>
+        </record>
+        <record id="rule_qa_report_lead_all" model="ir.rule">
+            <field name="name">QA Report: lead and admin access</field>
+            <field name="model_id" ref="model_qa_report"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_lead')), (4, ref('group_qa_admin'))]"/>
+        </record>
+
+        <record id="rule_qa_audit_admin" model="ir.rule">
+            <field name="name">QA Audit: administrators and leads read</field>
+            <field name="model_id" ref="model_qa_audit_log"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_qa_lead')), (4, ref('group_qa_admin'))]"/>
+        </record>
+        <record id="rule_qa_audit_company" model="ir.rule">
+            <field name="name">QA Audit: multi-company</field>
+            <field name="model_id" ref="model_qa_audit_log"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+            <field name="global" eval="True"/>
+        </record>
+    </data>
+</odoo>

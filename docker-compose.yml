@@ -1,0 +1,61 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+    volumes:
+      - qa-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  odoo:
+    image: odoo:19.0
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8069:8069"
+    environment:
+      HOST: db
+      PORT: 5432
+      USER: odoo
+      PASSWORD: odoo
+    volumes:
+      - ./:/mnt/extra-addons/qa_dashboard:ro
+      - ./docker/odoo.conf:/etc/odoo/odoo.conf:ro
+      - qa-odoo-data:/var/lib/odoo
+    command: ["odoo", "--config=/etc/odoo/odoo.conf", "-d", "qa", "-i", "qa_dashboard", "--with-demo"]
+
+  worker:
+    build:
+      context: ./qa_automation_worker
+    restart: unless-stopped
+    depends_on:
+      - odoo
+    environment:
+      QA_ODOO_URL: http://odoo:8069
+      QA_WORKER_TOKEN: ${QA_WORKER_TOKEN:?Generate a token in QA Dashboard and export QA_WORKER_TOKEN}
+      QA_WORKER_CODE: ${QA_WORKER_CODE:-playwright-1}
+      QA_WORKER_NAME: ${QA_WORKER_NAME:-Playwright Worker 1}
+      QA_WORKER_FRAMEWORKS: ${QA_WORKER_FRAMEWORKS:-playwright}
+      QA_WORKER_MAX_CONCURRENCY: ${QA_WORKER_MAX_CONCURRENCY:-1}
+      QA_WORKER_POLL_INTERVAL: ${QA_WORKER_POLL_INTERVAL:-5}
+      QA_WORKER_HEARTBEAT_INTERVAL: ${QA_WORKER_HEARTBEAT_INTERVAL:-20}
+      QA_WORKER_HEADLESS: ${QA_WORKER_HEADLESS:-true}
+      QA_WORKER_VERIFY_SSL: ${QA_WORKER_VERIFY_SSL:-true}
+      QA_WORKER_ALLOW_PRIVATE_HOSTS: ${QA_WORKER_ALLOW_PRIVATE_HOSTS:-false}
+      QA_WORKER_ARTIFACTS_DIR: /tmp/qa-worker-artifacts
+    volumes:
+      - qa-worker-artifacts:/tmp/qa-worker-artifacts
+
+volumes:
+  qa-db-data:
+  qa-odoo-data:
+  qa-worker-artifacts:

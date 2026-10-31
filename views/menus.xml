@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_qa_root" name="QA Dashboard"
+              web_icon="qa_dashboard,static/description/icon.png"
+              sequence="45" groups="qa_dashboard.group_qa_viewer"/>
+
+    <menuitem id="menu_qa_overview" name="Overview" parent="menu_qa_root"
+              action="action_qa_dashboard" sequence="1"/>
+    <menuitem id="menu_qa_projects" name="Projects" parent="menu_qa_root"
+              action="action_qa_project" sequence="5"/>
+    <menuitem id="menu_qa_websites" name="Websites" parent="menu_qa_root"
+              action="action_qa_website" sequence="6"/>
+    <menuitem id="menu_qa_environments" name="Environments" parent="menu_qa_root"
+              action="action_qa_environment" sequence="7"/>
+    <menuitem id="menu_qa_modules" name="Modules" parent="menu_qa_root"
+              action="action_qa_module" sequence="8"/>
+
+    <menuitem id="menu_qa_test_management" name="Test Management" parent="menu_qa_root" sequence="10"/>
+    <menuitem id="menu_qa_suites" name="Test Suites" parent="menu_qa_test_management"
+              action="action_qa_suite" sequence="1"/>
+    <menuitem id="menu_qa_cases" name="Test Cases" parent="menu_qa_test_management"
+              action="action_qa_case" sequence="2"/>
+    <menuitem id="menu_qa_test_data" name="Test Data" parent="menu_qa_test_management"
+              action="action_qa_test_data" sequence="3"/>
+    <menuitem id="menu_qa_requirements" name="Requirements" parent="menu_qa_test_management"
+              action="action_qa_requirement" sequence="4"/>
+    <menuitem id="menu_qa_tags" name="Test Tags" parent="menu_qa_test_management"
+              action="action_qa_test_tag" sequence="5"/>
+
+    <menuitem id="menu_qa_execution" name="Test Execution" parent="menu_qa_root" sequence="15"/>
+    <menuitem id="menu_qa_new_run" name="New Test Run" parent="menu_qa_execution"
+              action="action_qa_run_new" sequence="1"/>
+    <menuitem id="menu_qa_execution_history" name="Execution History" parent="menu_qa_execution"
+              action="action_qa_run" sequence="2"/>
+    <menuitem id="menu_qa_active_executions" name="Active Executions" parent="menu_qa_execution"
+              action="action_qa_run_active" sequence="3"/>
+    <menuitem id="menu_qa_scheduled_executions" name="Scheduled Executions" parent="menu_qa_execution"
+              action="action_qa_run_scheduled" sequence="4"/>
+
+    <menuitem id="menu_qa_reviews" name="QA Reviews" parent="menu_qa_root" sequence="20"/>
+    <menuitem id="menu_qa_reviews_pending" name="Pending Reviews" parent="menu_qa_reviews"
+              action="action_qa_review_pending" sequence="1"/>
+    <menuitem id="menu_qa_reviews_approved" name="Approved Reviews" parent="menu_qa_reviews"
+              action="action_qa_review_approved" sequence="2"/>
+    <menuitem id="menu_qa_reviews_changes" name="Changes Requested" parent="menu_qa_reviews"
+              action="action_qa_review_changes" sequence="3"/>
+    <menuitem id="menu_qa_reviews_history" name="Review History" parent="menu_qa_reviews"
+              action="action_qa_review_history" sequence="4"/>
+
+    <menuitem id="menu_qa_defects" name="Defect Management" parent="menu_qa_root" sequence="25"/>
+    <menuitem id="menu_qa_bugs_all" name="All Bugs" parent="menu_qa_defects"
+              action="action_qa_bug" sequence="1"/>
+    <menuitem id="menu_qa_bugs_my" name="My Bugs" parent="menu_qa_defects"
+              action="action_qa_bug_my" sequence="2"/>
+    <menuitem id="menu_qa_bugs_critical" name="Critical Bugs" parent="menu_qa_defects"
+              action="action_qa_bug_critical" sequence="3"/>
+    <menuitem id="menu_qa_bugs_resolved" name="Resolved Bugs" parent="menu_qa_defects"
+              action="action_qa_bug_resolved" sequence="4"/>
+
+    <menuitem id="menu_qa_automation" name="Automation" parent="menu_qa_root" sequence="30"/>
+    <menuitem id="menu_qa_automation_runs" name="Automation Jobs" parent="menu_qa_automation"
+              action="action_qa_run_active" sequence="1"/>
+    <menuitem id="menu_qa_script_generator" name="Script Generator" parent="menu_qa_automation"
+              action="action_qa_script_generation" sequence="2"/>
+    <menuitem id="menu_qa_workers" name="Automation Workers" parent="menu_qa_automation"
+              action="action_qa_worker" sequence="3"/>
+    <menuitem id="menu_qa_framework_config" name="Framework Configuration" parent="menu_qa_automation"
+              action="action_qa_settings" sequence="4" groups="qa_dashboard.group_qa_admin"/>
+
+    <menuitem id="menu_qa_integrations" name="Integrations" parent="menu_qa_root" sequence="35"/>
+    <menuitem id="menu_qa_jira" name="Jira" parent="menu_qa_integrations"
+              action="action_qa_integration_jira" sequence="1" groups="qa_dashboard.group_qa_lead"/>
+    <menuitem id="menu_qa_slack" name="Slack" parent="menu_qa_integrations"
+              action="action_qa_integration_slack" sequence="2" groups="qa_dashboard.group_qa_lead"/>
+    <menuitem id="menu_qa_github" name="GitHub" parent="menu_qa_integrations"
+              action="action_qa_integration_github" sequence="3" groups="qa_dashboard.group_qa_lead"/>
+    <menuitem id="menu_qa_gitlab" name="GitLab" parent="menu_qa_integrations"
+              action="action_qa_integration_gitlab" sequence="4" groups="qa_dashboard.group_qa_lead"/>
+    <menuitem id="menu_qa_webhooks" name="Webhooks" parent="menu_qa_integrations"
+              action="action_qa_webhook" sequence="5" groups="qa_dashboard.group_qa_lead"/>
+    <menuitem id="menu_qa_cicd" name="CI/CD Runs" parent="menu_qa_integrations"
+              action="action_qa_run_scheduled" sequence="6"/>
+    <menuitem id="menu_qa_ai" name="AI Providers" parent="menu_qa_integrations"
+              action="action_qa_ai_config" sequence="7" groups="qa_dashboard.group_qa_admin"/>
+
+    <menuitem id="menu_qa_reports" name="Reports" parent="menu_qa_root" sequence="40"/>
+    <menuitem id="menu_qa_reports_executive" name="Executive Dashboard" parent="menu_qa_reports"
+              action="action_qa_dashboard" sequence="1"/>
+    <menuitem id="menu_qa_reports_projects" name="Project Reports" parent="menu_qa_reports"
+              action="action_qa_report_project" sequence="2"/>
+    <menuitem id="menu_qa_reports_modules" name="Module Reports" parent="menu_qa_reports"
+              action="action_qa_report_project" sequence="3"/>
+    <menuitem id="menu_qa_reports_execution" name="Execution Reports" parent="menu_qa_reports"
+              action="action_qa_report_execution" sequence="4"/>
+    <menuitem id="menu_qa_reports_defects" name="Defect Reports" parent="menu_qa_reports"
+              action="action_qa_report_defect" sequence="5"/>
+    <menuitem id="menu_qa_reports_reviews" name="Review Reports" parent="menu_qa_reports"
+              action="action_qa_report_review" sequence="6"/>
+    <menuitem id="menu_qa_reports_center" name="Report Center" parent="menu_qa_reports"
+              action="action_qa_report" sequence="7"/>
+    <menuitem id="menu_qa_export_center" name="Export Center" parent="menu_qa_reports"
+              action="action_qa_export_wizard" sequence="8"/>
+
+    <menuitem id="menu_qa_team" name="Team Management" parent="menu_qa_root"
+              action="action_qa_team" sequence="45"/>
+
+    <menuitem id="menu_qa_configuration" name="Configuration" parent="menu_qa_root" sequence="90"
+              groups="qa_dashboard.group_qa_admin"/>
+    <menuitem id="menu_qa_config_settings" name="Settings" parent="menu_qa_configuration"
+              action="action_qa_settings" sequence="1"/>
+    <menuitem id="menu_qa_config_workers" name="Workers" parent="menu_qa_configuration"
+              action="action_qa_worker" sequence="2"/>
+    <menuitem id="menu_qa_config_integrations" name="Integrations" parent="menu_qa_configuration"
+              action="action_qa_integration" sequence="3"/>
+    <menuitem id="menu_qa_config_imports" name="Import History" parent="menu_qa_configuration"
+              action="action_qa_import_history" sequence="4"/>
+
+    <menuitem id="menu_qa_audit" name="Audit Logs" parent="menu_qa_root"
+              action="action_qa_audit_log" sequence="95" groups="qa_dashboard.group_qa_lead"/>
+</odoo>

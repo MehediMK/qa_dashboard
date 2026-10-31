@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_qa_case" model="ir.actions.act_window">
+        <field name="name">Test Cases</field>
+        <field name="res_model">qa.test.case</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a test case</p>
+            <p>Document steps, expected results, test data and automation selectors.</p>
+        </field>
+    </record>
+
+    <record id="view_qa_case_list" model="ir.ui.view">
+        <field name="name">qa.test.case.list</field>
+        <field name="model">qa.test.case</field>
+        <field name="arch" type="xml">
+            <list string="Test Cases" decoration-danger="last_result == 'failed'" decoration-success="last_result == 'passed'" decoration-muted="state == 'deprecated'">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="module_id"/>
+                <field name="suite_id"/>
+                <field name="test_type"/>
+                <field name="priority" widget="priority"/>
+                <field name="state" widget="badge" decoration-info="state == 'in_review'" decoration-success="state == 'approved'" decoration-muted="state == 'deprecated'"/>
+                <field name="automation_status"/>
+                <field name="version"/>
+                <field name="last_result"/>
+                <field name="engineer_id" widget="many2one_avatar_user"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_qa_case_form" model="ir.ui.view">
+        <field name="name">qa.test.case.form</field>
+        <field name="model">qa.test.case</field>
+        <field name="arch" type="xml">
+            <form string="Test Case">
+                <header>
+                    <button name="action_submit_review" type="object" string="Submit for Review" class="btn-secondary" invisible="state not in ('draft', 'in_review')"/>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary" groups="qa_dashboard.group_qa_lead,qa_dashboard.group_qa_admin" invisible="state not in ('draft', 'in_review')"/>
+                    <button name="action_new_run" type="object" string="Run Test" class="btn-primary"/>
+                    <button name="action_duplicate" type="object" string="Duplicate"/>
+                    <button name="action_deprecate" type="object" string="Deprecate" invisible="state == 'deprecated'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,in_review,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_results" type="object" class="oe_stat_button" icon="fa-play">
+                            <field name="execution_count" widget="statinfo" string="Executions"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Test case title"/></h1>
+                        <h2><field name="code" placeholder="Reference"/></h2>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="project_id"/>
+                            <field name="module_id" domain="[('project_id', '=', project_id)]"/>
+                            <field name="suite_id" domain="[('project_id', '=', project_id)]"/>
+                            <field name="website_id" domain="[('project_id', '=', project_id)]"/>
+                            <field name="test_type"/>
+                            <field name="priority"/>
+                            <field name="severity"/>
+                            <field name="engineer_id" widget="many2one_avatar_user"/>
+                        </group>
+                        <group>
+                            <field name="automation_status"/>
+                            <field name="automation_framework" invisible="automation_status == 'manual'"/>
+                            <field name="version"/>
+                            <field name="step_count"/>
+                            <field name="estimated_duration"/>
+                            <field name="active"/>
+                            <field name="tag_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="change_summary" placeholder="Summary for the next version"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Test Steps">
+                            <field name="step_ids">
+                                <list editable="bottom">
+                                    <field name="sequence"/>
+                                    <field name="action"/>
+                                    <field name="input_data"/>
+                                    <field name="expected_result"/>
+                                    <field name="selector"/>
+                                    <field name="automation_action"/>
+                                    <field name="timeout"/>
+                                    <field name="attachment_id" widget="many2one_binary"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Preconditions &amp; Expected Result">
+                            <group>
+                                <field name="preconditions" placeholder="Preconditions"/>
+                                <field name="expected_result" placeholder="Expected final result"/>
+                                <field name="test_data" placeholder="Test data, accounts or fixtures"/>
+                            </group>
+                        </page>
+                        <page string="Test Data">
+                            <field name="data_ids">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="data_type"/>
+                                    <field name="masked_value"/>
+                                    <field name="is_sensitive"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Versions">
+                            <field name="version_ids" readonly="1">
+                                <list>
+                                    <field name="version"/>
+                                    <field name="name"/>
+                                    <field name="change_summary"/>
+                                    <field name="created_by_id"/>
+                                    <field name="create_date"/>
+                                    <field name="is_current"/>
+                                    <field name="result_count"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Requirements">
+                            <field name="requirement_ids" widget="many2many_tags"/>
+                        </page>
+                        <page string="Defects">
+                            <field name="bug_ids">
+                                <list>
+                                    <field name="reference"/>
+                                    <field name="name"/>
+                                    <field name="severity"/>
+                                    <field name="status"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Description">
+                            <field name="description"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_qa_case_search" model="ir.ui.view">
+        <field name="name">qa.test.case.search</field>
+        <field name="model">qa.test.case</field>
+        <field name="arch" type="xml">
+            <search string="Search Test Cases">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="project_id"/>
+                <field name="module_id"/>
+                <field name="suite_id"/>
+                <field name="tag_ids"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="automated" string="Automated" domain="[('automation_status', '=', 'automated')]"/>
+                <filter name="manual" string="Manual" domain="[('automation_status', '=', 'manual')]"/>
+                <filter name="failed" string="Last Result Failed" domain="[('last_result', '=', 'failed')]"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_project" string="Project" context="{'group_by': 'project_id'}"/>
+                    <filter name="group_module" string="Module" context="{'group_by': 'module_id'}"/>
+                    <filter name="group_type" string="Type" context="{'group_by': 'test_type'}"/>
+                    <filter name="group_state" string="State" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_qa_test_tag" model="ir.actions.act_window">
+        <field name="name">Test Tags</field>
+        <field name="res_model">qa.test.tag</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="view_qa_test_tag_list" model="ir.ui.view">
+        <field name="name">qa.test.tag.list</field>
+        <field name="model">qa.test.tag</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="color" widget="color_picker"/>
+                <field name="description"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_qa_test_tag_form" model="ir.ui.view">
+        <field name="name">qa.test.tag.form</field>
+        <field name="model">qa.test.tag</field>
+        <field name="arch" type="xml">
+            <form string="Test Tag">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="project_id"/>
+                        <field name="color" widget="color_picker"/>
+                        <field name="description"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_qa_test_data" model="ir.actions.act_window">
+        <field name="name">Test Data</field>
+        <field name="res_model">qa.test.data</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="view_qa_test_data_list" model="ir.ui.view">
+        <field name="name">qa.test.data.list</field>
+        <field name="model">qa.test.data</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="case_id"/>
+                <field name="data_type"/>
+                <field name="masked_value"/>
+                <field name="is_sensitive"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_qa_test_data_form" model="ir.ui.view">
+        <field name="name">qa.test.data.form</field>
+        <field name="model">qa.test.data</field>
+        <field name="arch" type="xml">
+            <form string="Test Data">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="project_id"/>
+                            <field name="case_id" domain="[('project_id', '=', project_id)]"/>
+                            <field name="data_type"/>
+                            <field name="is_sensitive"/>
+                        </group>
+                        <group>
+                            <field name="value" password="is_sensitive"/>
+                            <field name="description"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

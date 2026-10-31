@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="cron_qa_worker_offline" model="ir.cron">
+            <field name="name">QA: Mark stale automation workers offline</field>
+            <field name="model_id" ref="model_qa_execution_worker"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_mark_offline()</field>
+            <field name="interval_number">5</field>
+            <field name="interval_type">minutes</field>
+            <field name="active" eval="True"/>
+        </record>
+        <record id="cron_qa_scheduled_reports" model="ir.cron">
+            <field name="name">QA: Generate scheduled reports</field>
+            <field name="model_id" ref="model_qa_report"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_generate_due()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">hours</field>
+            <field name="active" eval="True"/>
+        </record>
+        <record id="cron_qa_artifact_retention" model="ir.cron">
+            <field name="name">QA: Clean expired artifacts</field>
+            <field name="model_id" ref="model_qa_test_artifact"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_clean_expired()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>

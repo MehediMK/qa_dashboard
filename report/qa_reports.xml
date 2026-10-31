@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="report_qa_test_run" model="ir.actions.report">
+        <field name="name">QA Test Execution Report</field>
+        <field name="model">qa.test.run</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">qa_dashboard.report_test_run_document</field>
+        <field name="report_file">qa_dashboard.report_test_run_document</field>
+        <field name="print_report_name">'QA Execution - %s' % (object.reference or object.name)</field>
+        <field name="binding_model_id" ref="model_qa_test_run"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="report_qa_bug" model="ir.actions.report">
+        <field name="name">QA Defect Report</field>
+        <field name="model">qa.bug</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">qa_dashboard.report_bug_document</field>
+        <field name="report_file">qa_dashboard.report_bug_document</field>
+        <field name="print_report_name">'QA Defect - %s' % (object.reference or object.name)</field>
+        <field name="binding_model_id" ref="model_qa_bug"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

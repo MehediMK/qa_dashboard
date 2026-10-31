@@ -1,0 +1,511 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- ============================================================= -->
+        <!-- Teams and users                                               -->
+        <!-- ============================================================= -->
+        <record id="demo_team_quality" model="qa.team">
+            <field name="name">Aurora Quality Guild</field>
+            <field name="code">AURORA-QA</field>
+            <field name="description">Cross-functional QA team for the Aurora demo programme.</field>
+            <field name="lead_id" ref="base.user_admin"/>
+            <field name="member_ids" eval="[(6, 0, [ref('base.user_admin'), ref('base.user_root')])]"/>
+        </record>
+
+        <!-- ============================================================= -->
+        <!-- Project and application landscape                             -->
+        <!-- ============================================================= -->
+        <record id="demo_project_aurora" model="qa.project">
+            <field name="name">Aurora Commerce Platform</field>
+            <field name="code">DEMO-ECOM</field>
+            <field name="description">&lt;p&gt;Demonstration project covering the storefront, checkout and customer account journeys of a fictional e-commerce platform.&lt;/p&gt;</field>
+            <field name="owner_id" ref="base.user_admin"/>
+            <field name="qa_lead_id" ref="base.user_admin"/>
+            <field name="team_ids" eval="[(6, 0, [ref('demo_team_quality')])]"/>
+            <field name="status">active</field>
+            <field name="health">green</field>
+            <field name="start_date">2026-01-06</field>
+            <field name="end_date">2026-12-18</field>
+        </record>
+
+        <record id="demo_project_mobile" model="qa.project">
+            <field name="name">Aurora Mobile Companion</field>
+            <field name="code">DEMO-MOBILE</field>
+            <field name="description">&lt;p&gt;Responsive and mobile-web quality programme.&lt;/p&gt;</field>
+            <field name="owner_id" ref="base.user_admin"/>
+            <field name="qa_lead_id" ref="base.user_admin"/>
+            <field name="team_ids" eval="[(6, 0, [ref('demo_team_quality')])]"/>
+            <field name="status">planning</field>
+            <field name="health">amber</field>
+        </record>
+
+        <record id="demo_member_admin_ecom" model="qa.project.member">
+            <field name="project_id" ref="demo_project_aurora"/>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="role">lead</field>
+            <field name="allocation">100</field>
+        </record>
+
+        <record id="demo_website_storefront" model="qa.website">
+            <field name="name">Aurora Storefront</field>
+            <field name="code">STOREFRONT</field>
+            <field name="project_id" ref="demo_project_aurora"/>
+            <field name="base_url">https://example.com</field>
+            <field name="website_type">ecommerce</field>
+            <field name="description">Customer-facing storefront and checkout.</field>
+        </record>
+
+        <record id="demo_website_admin" model="qa.website">
+            <field name="name">Aurora Back Office</field>
+            <field name="code">BACKOFFICE</field>
+            <field name="project_id" ref="demo_project_aurora"/>
+            <field name="base_url">https://example.com/admin</field>
+            <field name="website_type">admin_portal</field>
+        </record>
+
+        <record id="demo_environment_staging" model="qa.environment">
+            <field name="name">Staging</field>
+            <field name="code">STG</field>
+            <field name="project_id" ref="demo_project_aurora"/>
+            <field name="website_id" ref="demo_website_storefront"/>
+            <field name="env_type">staging</field>
+            <field name="base_url">https://example.com</field>
+            <field name="is_default" eval="True"/>
+            <field name="verify_ssl" eval="True"/>
+            <field name="execution_timeout">300</field>
+            <field name="headers_json">{}</field>
+        </record>
+
+        <record id="demo_environment_uat" model="qa.environment">
+            <field name="name">UAT</field>
+            <field name="code">UAT</field>
+            <field name="project_id" ref="demo_project_aurora"/>
+            <field name="website_id" ref="demo_website_storefront"/>
+            <field name="env_type">uat</field>
+            <field name="base_url">https://example.com</field>
+            <field name="verify_ssl" eval="True"/>
+        </record>
+
+        <record id="demo_module_catalog" model="qa.module">
+            <field name="name">Product Catalogue</field>
+            <field name="code">CATALOG</field>
+            <field name="project_id" ref="demo_project_aurora"/>
+            <field name="sequence">10</field>
+            <field name="description">Search, listing and product detail pages.</field>
+        </record>
+
+        <record id="demo_module_checkout" model="qa.module">
+            <field name="name">Checkout</field>
+            <field name="code">CHECKOUT</field>
+            <field name="project_id" ref="demo_project_aurora"/>
+            <field name="sequence">20</field>
+            <field name="description">Cart, shipping, payment and order confirmation.</field>
+        </record>
+
+        <record id="demo_module_account" model="qa.module">
+            <field name="name">Customer Account</field>
+            <field name="code">ACCOUNT</field>
+            <field name="project_id" ref="demo_project_aurora"/>
+            <field name="sequence">30</field>
+            <field name="description">Registration, login, profile and order history.</field>
+        </record>
+
+        <!-- ============================================================= -->
+        <!-- Tags, suites and requirements                                  -->
+        <!-- ============================================================= -->
+        <record id="demo_tag_smoke" model="qa.test.tag">
+            <field name="name">smoke</field>
+            <field name="color">2</field>
+            <field name="project_id" ref="demo_project_aurora"/>
+        </record>
+
+        <record id="demo_tag_regression" model="qa.test.tag">
+            <field name="name">regression</field>
+            <field name="color">4</field>
+            <field name="project_id" ref="demo_project_aurora"/>
+        </record>
+
+        <record id="demo_tag_payment" model="qa.test.tag">
+            <field name="name">payment</field>
+            <field name="color">6</field>
+            <field name="project_id" ref="demo_project_aurora"/>
+        </record>
+
+        <record id="demo_suite_smoke" model="qa.test.suite">
+            <field name="name">Storefront Smoke Suite</field>
+            <field name="code">DEMO-SMOKE</field>
+            <field name="project_id" ref="demo_project_aurora"/>
+            <field name="module_id" ref="demo_module_catalog"/>
+            <field name="engineer_id" ref="base.user_admin"/>
+            <field name="priority">3</field>
+            <field name="suite_type">smoke</field>
+            <field name="description">Fast checks executed on every deployment.</field>
+            <field name="tag_ids" eval="[(6, 0, [ref('demo_tag_smoke')])]"/>
+        </record>
+
+        <record id="demo_suite_checkout" model="qa.test.suite">
+            <field name="name">Checkout Regression Suite</field>
+            <field name="code">DEMO-CHECKOUT</field>
+            <field name="project_id" ref="demo_project_aurora"/>
+            <field name="module_id" ref="demo_module_checkout"/>
+            <field name="engineer_id" ref="base.user_admin"/>
+            <field name="priority">2</field>
+            <field name="suite_type">regression</field>
+            <field name="description">End-to-end checkout regression coverage.</field>
+            <field name="tag_ids" eval="[(6, 0, [ref('demo_tag_regression'), ref('demo_tag_payment')])]"/>
+        </record>
+
+        <record id="demo_requirement_catalogue_search" model="qa.requirement">
+            <field name="name">Customers can search the product catalogue</field>
+            <field name="code">DEMO-REQ-001</field>
+            <field name="project_id" ref="demo_project_aurora"/>
+            <field name="module_id" ref="demo_module_catalog"/>
+            <field name="priority">2</field>
+            <field name="state">approved</field>
+            <field name="owner_id" ref="base.user_admin"/>
+            <field name="acceptance_criteria">Search returns relevant results within two seconds and supports pagination.</field>
+        </record>
+
+        <record id="demo_requirement_checkout" model="qa.requirement">
+            <field name="name">Guests can complete checkout with a card</field>
+            <field name="code">DEMO-REQ-002</field>
+            <field name="project_id" ref="demo_project_aurora"/>
+            <field name="module_id" ref="demo_module_checkout"/>
+            <field name="priority">3</field>
+            <field name="state">implemented</field>
+            <field name="owner_id" ref="base.user_admin"/>
+            <field name="acceptance_criteria">A guest can pay with a valid card and receives an order confirmation.</field>
+        </record>
+
+        <record id="demo_requirement_login" model="qa.requirement">
+            <field name="name">Registered customers can sign in securely</field>
+            <field name="code">DEMO-REQ-003</field>
+            <field name="project_id" ref="demo_project_aurora"/>
+            <field name="module_id" ref="demo_module_account"/>
+            <field name="priority">2</field>
+            <field name="state">verified</field>
+            <field name="owner_id" ref="base.user_admin"/>
+            <field name="acceptance_criteria">Valid credentials create a session; invalid credentials show a generic error.</field>
+        </record>
+
+        <!-- ============================================================= -->
+        <!-- Test cases and steps                                          -->
+        <!-- ============================================================= -->
+        <record id="demo_case_search" model="qa.test.case">
+            <field name="name">Search products by keyword</field>
+            <field name="code">DEMO-TC-001</field>
+            <field name="project_id" ref="demo_project_aurora"/>
+            <field name="module_id" ref="demo_module_catalog"/>
+            <field name="suite_id" ref="demo_suite_smoke"/>
+            <field name="website_id" ref="demo_website_storefront"/>
+            <field name="test_type">functional</field>
+            <field name="priority">2</field>
+            <field name="severity">major</field>
+            <field name="state">approved</field>
+            <field name="automation_status">automated</field>
+            <field name="automation_framework">playwright</field>
+            <field name="engineer_id" ref="base.user_admin"/>
+            <field name="preconditions">The storefront is reachable and the catalogue contains at least one product.</field>
+            <field name="expected_result">Matching products are listed with names and prices.</field>
+            <field name="test_data">Search term: "aurora"</field>
+            <field name="tag_ids" eval="[(6, 0, [ref('demo_tag_smoke'), ref('demo_tag_regression')])]"/>
+            <field name="requirement_ids" eval="[(6, 0, [ref('demo_requirement_catalogue_search')])]"/>
+        </record>
+
+        <record id="demo_step_search_1" model="qa.test.step">
+            <field name="case_id" ref="demo_case_search"/>
+            <field name="sequence">10</field>
+            <field name="action">Open the storefront home page.</field>
+            <field name="expected_result">The home page loads without errors.</field>
+            <field name="selector">body</field>
+            <field name="automation_action">goto</field>
+            <field name="timeout">30</field>
+        </record>
+
+        <record id="demo_step_search_2" model="qa.test.step">
+            <field name="case_id" ref="demo_case_search"/>
+            <field name="sequence">20</field>
+            <field name="action">Enter "aurora" in the search field and submit.</field>
+            <field name="input_data">aurora</field>
+            <field name="expected_result">The results page displays matching products.</field>
+            <field name="selector">[data-testid="search-input"]</field>
+            <field name="automation_action">fill</field>
+            <field name="timeout">30</field>
+        </record>
+
+        <record id="demo_step_search_3" model="qa.test.step">
+            <field name="case_id" ref="demo_case_search"/>
+            <field name="sequence">30</field>
+            <field name="action">Verify the results counter is visible.</field>
+            <field name="expected_result">A results counter greater than zero is shown.</field>
+            <field name="selector">[data-testid="results-count"]</field>
+            <field name="automation_action">assert_visible</field>
+            <field name="timeout">30</field>
+        </record>
+
+        <record id="demo_case_checkout" model="qa.test.case">
+            <field name="name">Guest checkout with a valid card</field>
+            <field name="code">DEMO-TC-002</field>
+            <field name="project_id" ref="demo_project_aurora"/>
+            <field name="module_id" ref="demo_module_checkout"/>
+            <field name="suite_id" ref="demo_suite_checkout"/>
+            <field name="website_id" ref="demo_website_storefront"/>
+            <field name="test_type">integration</field>
+            <field name="priority">3</field>
+            <field name="severity">blocker</field>
+            <field name="state">approved</field>
+            <field name="automation_status">automated</field>
+            <field name="automation_framework">playwright</field>
+            <field name="engineer_id" ref="base.user_admin"/>
+            <field name="preconditions">A product is in stock and the payment sandbox is available.</field>
+            <field name="expected_result">The order is confirmed and the confirmation page is displayed.</field>
+            <field name="test_data">Card: 4111 1111 1111 1111, any future expiry, CVC 123.</field>
+            <field name="tag_ids" eval="[(6, 0, [ref('demo_tag_payment'), ref('demo_tag_regression')])]"/>
+            <field name="requirement_ids" eval="[(6, 0, [ref('demo_requirement_checkout')])]"/>
+        </record>
+
+        <record id="demo_step_checkout_1" model="qa.test.step">
+            <field name="case_id" ref="demo_case_checkout"/>
+            <field name="sequence">10</field>
+            <field name="action">Add a product to the cart.</field>
+            <field name="expected_result">The cart badge shows one item.</field>
+            <field name="selector">[data-testid="add-to-cart"]</field>
+            <field name="automation_action">click</field>
+            <field name="timeout">30</field>
+        </record>
+
+        <record id="demo_step_checkout_2" model="qa.test.step">
+            <field name="case_id" ref="demo_case_checkout"/>
+            <field name="sequence">20</field>
+            <field name="action">Proceed to checkout and fill the shipping address.</field>
+            <field name="input_data">Jane Doe, 1 Demo Street, Demo City</field>
+            <field name="expected_result">The shipping form is accepted.</field>
+            <field name="selector">[data-testid="shipping-form"]</field>
+            <field name="automation_action">fill</field>
+            <field name="timeout">30</field>
+        </record>
+
+        <record id="demo_step_checkout_3" model="qa.test.step">
+            <field name="case_id" ref="demo_case_checkout"/>
+            <field name="sequence">30</field>
+            <field name="action">Pay with the sandbox card.</field>
+            <field name="input_data">4111111111111111</field>
+            <field name="expected_result">Payment succeeds and the order confirmation is shown.</field>
+            <field name="selector">[data-testid="place-order"]</field>
+            <field name="automation_action">click</field>
+            <field name="timeout">60</field>
+        </record>
+
+        <record id="demo_case_login" model="qa.test.case">
+            <field name="name">Customer signs in with valid credentials</field>
+            <field name="code">DEMO-TC-003</field>
+            <field name="project_id" ref="demo_project_aurora"/>
+            <field name="module_id" ref="demo_module_account"/>
+            <field name="suite_id" ref="demo_suite_smoke"/>
+            <field name="website_id" ref="demo_website_storefront"/>
+            <field name="test_type">functional</field>
+            <field name="priority">1</field>
+            <field name="severity">major</field>
+            <field name="state">approved</field>
+            <field name="automation_status">ready</field>
+            <field name="automation_framework">playwright</field>
+            <field name="engineer_id" ref="base.user_admin"/>
+            <field name="preconditions">A verified customer account exists.</field>
+            <field name="expected_result">The customer lands on the account dashboard.</field>
+            <field name="tag_ids" eval="[(6, 0, [ref('demo_tag_smoke')])]"/>
+            <field name="requirement_ids" eval="[(6, 0, [ref('demo_requirement_login')])]"/>
+        </record>
+
+        <record id="demo_step_login_1" model="qa.test.step">
+            <field name="case_id" ref="demo_case_login"/>
+            <field name="sequence">10</field>
+            <field name="action">Open the sign-in page.</field>
+            <field name="expected_result">The sign-in form is displayed.</field>
+            <field name="selector">[data-testid="login-form"]</field>
+            <field name="automation_action">goto</field>
+            <field name="timeout">30</field>
+        </record>
+
+        <record id="demo_step_login_2" model="qa.test.step">
+            <field name="case_id" ref="demo_case_login"/>
+            <field name="sequence">20</field>
+            <field name="action">Submit valid credentials.</field>
+            <field name="input_data">customer@example.com / correct horse battery staple</field>
+            <field name="expected_result">The account dashboard is shown.</field>
+            <field name="selector">[data-testid="login-submit"]</field>
+            <field name="automation_action">click</field>
+            <field name="timeout">30</field>
+        </record>
+
+        <record id="demo_case_invalid_login" model="qa.test.case">
+            <field name="name">Sign-in rejects invalid credentials</field>
+            <field name="code">DEMO-TC-004</field>
+            <field name="project_id" ref="demo_project_aurora"/>
+            <field name="module_id" ref="demo_module_account"/>
+            <field name="suite_id" ref="demo_suite_smoke"/>
+            <field name="website_id" ref="demo_website_storefront"/>
+            <field name="test_type">security</field>
+            <field name="priority">2</field>
+            <field name="severity">major</field>
+            <field name="state">in_review</field>
+            <field name="automation_status">manual</field>
+            <field name="engineer_id" ref="base.user_admin"/>
+            <field name="preconditions">The sign-in page is available.</field>
+            <field name="expected_result">A generic error message is shown and no session is created.</field>
+            <field name="tag_ids" eval="[(6, 0, [ref('demo_tag_regression')])]"/>
+            <field name="requirement_ids" eval="[(6, 0, [ref('demo_requirement_login')])]"/>
+        </record>
+
+        <record id="demo_step_invalid_login_1" model="qa.test.step">
+            <field name="case_id" ref="demo_case_invalid_login"/>
+            <field name="sequence">10</field>
+            <field name="action">Submit an unknown email and a wrong password.</field>
+            <field name="input_data">unknown@example.com / wrong-password</field>
+            <field name="expected_result">A generic authentication error is displayed.</field>
+            <field name="selector">[data-testid="login-submit"]</field>
+            <field name="automation_action">click</field>
+            <field name="timeout">30</field>
+        </record>
+
+        <record id="demo_case_filters" model="qa.test.case">
+            <field name="name">Filter catalogue by category</field>
+            <field name="code">DEMO-TC-005</field>
+            <field name="project_id" ref="demo_project_aurora"/>
+            <field name="module_id" ref="demo_module_catalog"/>
+            <field name="suite_id" ref="demo_suite_checkout"/>
+            <field name="website_id" ref="demo_website_storefront"/>
+            <field name="test_type">ui</field>
+            <field name="priority">1</field>
+            <field name="severity">minor</field>
+            <field name="state">draft</field>
+            <field name="automation_status">broken</field>
+            <field name="automation_framework">cypress</field>
+            <field name="engineer_id" ref="base.user_admin"/>
+            <field name="expected_result">Only products in the selected category are listed.</field>
+            <field name="tag_ids" eval="[(6, 0, [ref('demo_tag_regression')])]"/>
+        </record>
+
+        <record id="demo_test_data_login" model="qa.test.data">
+            <field name="name">Valid customer credentials</field>
+            <field name="code">DATA-LOGIN-01</field>
+            <field name="project_id" ref="demo_project_aurora"/>
+            <field name="case_id" ref="demo_case_login"/>
+            <field name="data_type">credentials</field>
+            <field name="value">customer@example.com / correct horse battery staple</field>
+            <field name="is_sensitive" eval="True"/>
+            <field name="description">Demo credentials only; never use real customer data.</field>
+        </record>
+
+        <!-- ============================================================= -->
+        <!-- Completed execution and results                                -->
+        <!-- ============================================================= -->
+        <record id="demo_run_smoke" model="qa.test.run">
+            <field name="name">DEMO-RUN-001 Storefront smoke</field>
+            <field name="project_id" ref="demo_project_aurora"/>
+            <field name="website_id" ref="demo_website_storefront"/>
+            <field name="environment_id" ref="demo_environment_staging"/>
+            <field name="run_type">manual</field>
+            <field name="framework">manual</field>
+            <field name="status">completed</field>
+            <field name="priority">2</field>
+            <field name="suite_ids" eval="[(6, 0, [ref('demo_suite_smoke')])]"/>
+            <field name="case_ids" eval="[(6, 0, [ref('demo_case_search'), ref('demo_case_checkout'), ref('demo_case_login')])]"/>
+            <field name="triggered_by_id" ref="base.user_admin"/>
+            <field name="started_at">2026-10-20 09:00:00</field>
+            <field name="finished_at">2026-10-20 09:18:00</field>
+            <field name="duration">1080</field>
+            <field name="summary">Smoke execution completed: two passed, one failed.</field>
+        </record>
+
+        <record id="demo_result_search" model="qa.test.result">
+            <field name="run_id" ref="demo_run_smoke"/>
+            <field name="case_id" ref="demo_case_search"/>
+            <field name="sequence">1</field>
+            <field name="status">passed</field>
+            <field name="actual_result">Search returned twelve matching products.</field>
+            <field name="duration">42</field>
+            <field name="executed_by_id" ref="base.user_admin"/>
+            <field name="started_at">2026-10-20 09:00:00</field>
+            <field name="finished_at">2026-10-20 09:00:42</field>
+        </record>
+
+        <record id="demo_result_checkout" model="qa.test.result">
+            <field name="run_id" ref="demo_run_smoke"/>
+            <field name="case_id" ref="demo_case_checkout"/>
+            <field name="sequence">2</field>
+            <field name="status">failed</field>
+            <field name="actual_result">The payment step returned a timeout after 60 seconds.</field>
+            <field name="duration">75</field>
+            <field name="executed_by_id" ref="base.user_admin"/>
+            <field name="started_at">2026-10-20 09:00:42</field>
+            <field name="finished_at">2026-10-20 09:01:57</field>
+        </record>
+
+        <record id="demo_result_login" model="qa.test.result">
+            <field name="run_id" ref="demo_run_smoke"/>
+            <field name="case_id" ref="demo_case_login"/>
+            <field name="sequence">3</field>
+            <field name="status">passed</field>
+            <field name="actual_result">The account dashboard was displayed.</field>
+            <field name="duration">31</field>
+            <field name="executed_by_id" ref="base.user_admin"/>
+            <field name="started_at">2026-10-20 09:01:57</field>
+            <field name="finished_at">2026-10-20 09:02:28</field>
+        </record>
+
+        <!-- ============================================================= -->
+        <!-- Defects                                                        -->
+        <!-- ============================================================= -->
+        <record id="demo_bug_payment_timeout" model="qa.bug">
+            <field name="name">Checkout payment step times out on staging</field>
+            <field name="reference">DEMO-BUG-001</field>
+            <field name="project_id" ref="demo_project_aurora"/>
+            <field name="website_id" ref="demo_website_storefront"/>
+            <field name="environment_id" ref="demo_environment_staging"/>
+            <field name="module_id" ref="demo_module_checkout"/>
+            <field name="test_case_id" ref="demo_case_checkout"/>
+            <field name="test_run_id" ref="demo_run_smoke"/>
+            <field name="test_result_id" ref="demo_result_checkout"/>
+            <field name="severity">blocker</field>
+            <field name="priority">3</field>
+            <field name="status">confirmed</field>
+            <field name="reporter_id" ref="base.user_admin"/>
+            <field name="developer_id" ref="base.user_admin"/>
+            <field name="description">&lt;p&gt;The sandbox payment provider does not answer within the configured timeout.&lt;/p&gt;</field>
+            <field name="reproduction_steps">1. Add a product to the cart.
+2. Proceed to checkout.
+3. Pay with the sandbox card.</field>
+            <field name="expected_result">The order confirmation page is displayed.</field>
+            <field name="actual_result">The request times out after 60 seconds.</field>
+        </record>
+
+        <record id="demo_bug_search_empty" model="qa.bug">
+            <field name="name">Catalogue search returns no results for accented terms</field>
+            <field name="reference">DEMO-BUG-002</field>
+            <field name="project_id" ref="demo_project_aurora"/>
+            <field name="website_id" ref="demo_website_storefront"/>
+            <field name="module_id" ref="demo_module_catalog"/>
+            <field name="test_case_id" ref="demo_case_search"/>
+            <field name="severity">major</field>
+            <field name="priority">2</field>
+            <field name="status">new</field>
+            <field name="reporter_id" ref="base.user_admin"/>
+            <field name="expected_result">Search normalises accents and returns results.</field>
+            <field name="actual_result">No results are returned for "café".</field>
+        </record>
+
+        <record id="demo_bug_duplicate" model="qa.bug">
+            <field name="name">Slow product listing on large categories</field>
+            <field name="reference">DEMO-BUG-003</field>
+            <field name="project_id" ref="demo_project_aurora"/>
+            <field name="module_id" ref="demo_module_catalog"/>
+            <field name="severity">minor</field>
+            <field name="priority">1</field>
+            <field name="status">closed</field>
+            <field name="reporter_id" ref="base.user_admin"/>
+            <field name="resolution">Indexed the category column and added pagination.</field>
+        </record>
+
+    </data>
+</odoo>

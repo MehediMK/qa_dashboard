@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_qa_bug" model="ir.actions.act_window">
+        <field name="name">All Bugs</field>
+        <field name="res_model">qa.bug</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_qa_bug_my" model="ir.actions.act_window">
+        <field name="name">My Bugs</field>
+        <field name="res_model">qa.bug</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">['|', ('reporter_id', '=', uid), ('developer_id', '=', uid)]</field>
+    </record>
+    <record id="action_qa_bug_critical" model="ir.actions.act_window">
+        <field name="name">Critical Bugs</field>
+        <field name="res_model">qa.bug</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('severity', 'in', ('critical', 'blocker')), ('status', 'not in', ('closed', 'verified', 'duplicate', 'wont_fix'))]</field>
+    </record>
+    <record id="action_qa_bug_resolved" model="ir.actions.act_window">
+        <field name="name">Resolved Bugs</field>
+        <field name="res_model">qa.bug</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('status', 'in', ('verified', 'closed'))]</field>
+    </record>
+
+    <record id="view_qa_bug_list" model="ir.ui.view">
+        <field name="name">qa.bug.list</field>
+        <field name="model">qa.bug</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="severity in ('critical', 'blocker') and status not in ('closed', 'verified')" decoration-success="status in ('closed', 'verified')" decoration-muted="status in ('duplicate', 'wont_fix')">
+                <field name="reference"/>
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="module_id"/>
+                <field name="severity" widget="badge"/>
+                <field name="priority" widget="priority"/>
+                <field name="status" widget="badge"/>
+                <field name="developer_id" widget="many2one_avatar_user"/>
+                <field name="reporter_id" widget="many2one_avatar_user"/>
+                <field name="jira_id"/>
+                <field name="age_days"/>
+                <field name="create_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_qa_bug_form" model="ir.ui.view">
+        <field name="name">qa.bug.form</field>
+        <field name="model">qa.bug</field>
+        <field name="arch" type="xml">
+            <form string="Bug">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary" invisible="status not in ('new', 'reopened')"/>
+                    <button name="action_assign" type="object" string="Assign" invisible="status not in ('confirmed', 'reopened')"/>
+                    <button name="action_start" type="object" string="Start Work" invisible="status != 'assigned'"/>
+                    <button name="action_fix" type="object" string="Mark Fixed" invisible="status != 'in_progress'"/>
+                    <button name="action_ready_retest" type="object" string="Ready for Retest" invisible="status != 'fixed'"/>
+                    <button name="action_verify" type="object" string="Verify" class="btn-primary" invisible="status != 'ready_for_retest'"/>
+                    <button name="action_close" type="object" string="Close" invisible="status not in ('verified', 'wont_fix', 'duplicate')"/>
+                    <button name="action_reopen" type="object" string="Reopen" invisible="status not in ('fixed', 'ready_for_retest', 'verified', 'closed')"/>
+                    <button name="action_wont_fix" type="object" string="Won't Fix" invisible="status in ('closed', 'duplicate', 'wont_fix')"/>
+                    <button name="action_mark_duplicate" type="object" string="Mark Duplicate" invisible="status in ('closed', 'duplicate', 'wont_fix')"/>
+                    <button name="action_create_jira_issue" type="object" string="Create Jira Issue" class="btn-secondary" groups="qa_dashboard.group_qa_admin,qa_dashboard.group_qa_lead" invisible="jira_id"/>
+                    <field name="status" widget="statusbar" statusbar_visible="new,confirmed,assigned,in_progress,fixed,ready_for_retest,verified,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Short defect title"/></h1>
+                        <h2><field name="reference" readonly="1"/></h2>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="project_id"/>
+                            <field name="website_id" domain="[('project_id', '=', project_id)]"/>
+                            <field name="environment_id" domain="[('project_id', '=', project_id)]"/>
+                            <field name="module_id" domain="[('project_id', '=', project_id)]"/>
+                            <field name="test_case_id" domain="[('project_id', '=', project_id)]"/>
+                            <field name="test_run_id" domain="[('project_id', '=', project_id)]"/>
+                            <field name="test_result_id" domain="[('run_id.project_id', '=', project_id)]"/>
+                        </group>
+                        <group>
+                            <field name="severity"/>
+                            <field name="priority"/>
+                            <field name="developer_id" widget="many2one_avatar_user"/>
+                            <field name="reporter_id" widget="many2one_avatar_user"/>
+                            <field name="duplicate_of_id" domain="[('project_id', '=', project_id)]"/>
+                            <field name="jira_id"/>
+                            <field name="jira_url" widget="url"/>
+                            <field name="resolved_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Reproduction">
+                            <group>
+                                <field name="reproduction_steps" placeholder="1. ...&#10;2. ..."/>
+                                <field name="expected_result" placeholder="Expected result"/>
+                                <field name="actual_result" placeholder="Actual result"/>
+                                <field name="resolution" placeholder="Resolution notes"/>
+                            </group>
+                        </page>
+                        <page string="Description">
+                            <field name="description"/>
+                        </page>
+                        <page string="Comments">
+                            <field name="comment_ids">
+                                <list editable="bottom">
+                                    <field name="create_date"/>
+                                    <field name="author_id"/>
+                                    <field name="body"/>
+                                    <field name="is_internal"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Attachments">
+                            <field name="attachment_ids" widget="many2many_binary"/>
+                        </page>
+                        <page string="Related Bugs">
+                            <field name="related_bug_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_qa_bug_search" model="ir.ui.view">
+        <field name="name">qa.bug.search</field>
+        <field name="model">qa.bug</field>
+        <field name="arch" type="xml">
+            <search string="Search Bugs">
+                <field name="name"/>
+                <field name="reference"/>
+                <field name="project_id"/>
+                <field name="developer_id"/>
+                <field name="reporter_id"/>
+                <filter name="open" string="Open" domain="[('status', 'not in', ('closed', 'verified', 'duplicate', 'wont_fix'))]"/>
+                <filter name="critical" string="Critical" domain="[('severity', 'in', ('critical', 'blocker'))]"/>
+                <filter name="my_bugs" string="My Bugs" domain="['|', ('reporter_id', '=', uid), ('developer_id', '=', uid)]"/>
+                <filter name="resolved" string="Resolved" domain="[('status', 'in', ('verified', 'closed'))]"/>
+                <group>
+                    <filter name="group_project" string="Project" context="{'group_by': 'project_id'}"/>
+                    <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                    <filter name="group_severity" string="Severity" context="{'group_by': 'severity'}"/>
+                    <filter name="group_developer" string="Developer" context="{'group_by': 'developer_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>

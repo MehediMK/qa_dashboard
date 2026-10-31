@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="mail_template_qa_review_request" model="mail.template">
+            <field name="name">QA Review Request</field>
+            <field name="model_id" ref="model_qa_review"/>
+            <field name="subject">QA review requested: {{ object.run_id.reference }}</field>
+            <field name="email_from">{{ (object.company_id.email or user.email) }}</field>
+            <field name="partner_to">{{ object.reviewer_id.partner_id.id }}</field>
+            <field name="body_html" type="html">
+                <div style="font-family:Arial,sans-serif;color:#0f172a;">
+                    <p>Hello {{ object.reviewer_id.name }},</p>
+                    <p>Execution <strong>{{ object.run_id.reference }}</strong> for project
+                       <strong>{{ object.project_id.name }}</strong> has been submitted for review.</p>
+                    <p>Pass rate: {{ object.original_pass_rate }}%</p>
+                    <p>Open the review in QA Dashboard to approve, request changes or escalate.</p>
+                </div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+        <record id="mail_template_qa_bug_assigned" model="mail.template">
+            <field name="name">QA Bug Assigned</field>
+            <field name="model_id" ref="model_qa_bug"/>
+            <field name="subject">[{{ object.reference }}] {{ object.name }}</field>
+            <field name="email_from">{{ (object.company_id.email or user.email) }}</field>
+            <field name="partner_to">{{ object.developer_id.partner_id.id }}</field>
+            <field name="body_html" type="html">
+                <div style="font-family:Arial,sans-serif;color:#0f172a;">
+                    <p>A QA defect has been assigned to you.</p>
+                    <p><strong>{{ object.reference }} — {{ object.name }}</strong></p>
+                    <p>Severity: {{ object.severity }} | Priority: {{ object.priority }}</p>
+                    <p>Expected: {{ object.expected_result or '-' }}</p>
+                    <p>Actual: {{ object.actual_result or '-' }}</p>
+                </div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+    </data>
+</odoo>

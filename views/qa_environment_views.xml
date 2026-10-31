@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_qa_environment" model="ir.actions.act_window">
+        <field name="name">Environments</field>
+        <field name="res_model">qa.environment</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_qa_environment_list" model="ir.ui.view">
+        <field name="name">qa.environment.list</field>
+        <field name="model">qa.environment</field>
+        <field name="arch" type="xml">
+            <list string="Environments" decoration-success="status == 'up'" decoration-danger="status == 'down'">
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="website_id"/>
+                <field name="env_type"/>
+                <field name="base_url"/>
+                <field name="status" widget="badge"/>
+                <field name="is_default"/>
+                <field name="execution_timeout"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_qa_environment_form" model="ir.ui.view">
+        <field name="name">qa.environment.form</field>
+        <field name="model">qa.environment</field>
+        <field name="arch" type="xml">
+            <form string="Environment">
+                <header>
+                    <button name="action_test_connection" type="object" string="Test Connection" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="project_id"/>
+                            <field name="website_id"/>
+                            <field name="env_type"/>
+                            <field name="base_url" widget="url"/>
+                            <field name="is_default"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Execution Settings">
+                            <field name="verify_ssl"/>
+                            <field name="execution_timeout"/>
+                            <field name="parallelism"/>
+                            <field name="retries"/>
+                            <field name="status"/>
+                            <field name="last_check"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Headers">
+                            <field name="headers_json" widget="ace" options="{'mode': 'json'}"/>
+                        </page>
+                        <page string="Variables">
+                            <field name="variables_json" widget="ace" options="{'mode': 'json'}"/>
+                        </page>
+                        <page string="Description">
+                            <field name="description"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_qa_environment_search" model="ir.ui.view">
+        <field name="name">qa.environment.search</field>
+        <field name="model">qa.environment</field>
+        <field name="arch" type="xml">
+            <search string="Search Environments">
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="website_id"/>
+                <filter name="up" string="Available" domain="[('status', '=', 'up')]"/>
+                <filter name="down" string="Unavailable" domain="[('status', '=', 'down')]"/>
+                <group>
+                    <filter name="group_project" string="Project" context="{'group_by': 'project_id'}"/>
+                    <filter name="group_type" string="Environment Type" context="{'group_by': 'env_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>

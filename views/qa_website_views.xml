@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_qa_website" model="ir.actions.act_window">
+        <field name="name">Websites</field>
+        <field name="res_model">qa.website</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_qa_website_list" model="ir.ui.view">
+        <field name="name">qa.website.list</field>
+        <field name="model">qa.website</field>
+        <field name="arch" type="xml">
+            <list string="Websites" decoration-danger="health_status == 'down'" decoration-warning="health_status == 'degraded'" decoration-success="health_status == 'healthy'">
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="website_type"/>
+                <field name="base_url"/>
+                <field name="health_status" widget="badge"/>
+                <field name="response_code"/>
+                <field name="response_duration"/>
+                <field name="last_health_check"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_qa_website_form" model="ir.ui.view">
+        <field name="name">qa.website.form</field>
+        <field name="model">qa.website</field>
+        <field name="arch" type="xml">
+            <form string="Website">
+                <header>
+                    <button name="action_health_check" type="object" string="Health Check" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="project_id"/>
+                            <field name="code"/>
+                            <field name="website_type"/>
+                            <field name="base_url" widget="url"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Health">
+                            <field name="health_status"/>
+                            <field name="response_code"/>
+                            <field name="response_duration"/>
+                            <field name="last_health_check"/>
+                        </group>
+                    </group>
+                    <field name="health_error" readonly="1" placeholder="No health check error recorded."/>
+                    <notebook>
+                        <page string="Description">
+                            <field name="description"/>
+                        </page>
+                        <page string="Environments">
+                            <field name="environment_ids">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="env_type"/>
+                                    <field name="base_url"/>
+                                    <field name="status"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Test Cases">
+                            <field name="test_case_ids">
+                                <list>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="test_type"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_qa_website_search" model="ir.ui.view">
+        <field name="name">qa.website.search</field>
+        <field name="model">qa.website</field>
+        <field name="arch" type="xml">
+            <search string="Search Websites">
+                <field name="name"/>
+                <field name="base_url"/>
+                <field name="project_id"/>
+                <filter name="healthy" string="Healthy" domain="[('health_status', '=', 'healthy')]"/>
+                <filter name="down" string="Down" domain="[('health_status', '=', 'down')]"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_project" string="Project" context="{'group_by': 'project_id'}"/>
+                    <filter name="group_type" string="Type" context="{'group_by': 'website_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>

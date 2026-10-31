@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_qa_module" model="ir.actions.act_window">
+        <field name="name">Modules</field>
+        <field name="res_model">qa.module</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_qa_module_list" model="ir.ui.view">
+        <field name="name">qa.module.list</field>
+        <field name="model">qa.module</field>
+        <field name="arch" type="xml">
+            <list string="Functional Modules">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="project_id"/>
+                <field name="parent_id"/>
+                <field name="owner_id" widget="many2one_avatar_user"/>
+                <field name="case_count"/>
+                <field name="coverage" widget="progressbar"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_qa_module_form" model="ir.ui.view">
+        <field name="name">qa.module.form</field>
+        <field name="model">qa.module</field>
+        <field name="arch" type="xml">
+            <form string="Functional Module">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="project_id"/>
+                            <field name="code"/>
+                            <field name="parent_id" domain="[('project_id', '=', project_id)]"/>
+                            <field name="owner_id"/>
+                        </group>
+                        <group>
+                            <field name="case_count"/>
+                            <field name="coverage"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description">
+                            <field name="description"/>
+                        </page>
+                        <page string="Test Cases">
+                            <field name="test_case_ids">
+                                <list>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="test_type"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Requirements">
+                            <field name="requirement_ids">
+                                <list>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="coverage_state"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_qa_module_search" model="ir.ui.view">
+        <field name="name">qa.module.search</field>
+        <field name="model">qa.module</field>
+        <field name="arch" type="xml">
+            <search string="Search Modules">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="project_id"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_project" string="Project" context="{'group_by': 'project_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>

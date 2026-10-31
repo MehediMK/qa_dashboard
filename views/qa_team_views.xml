@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_qa_team" model="ir.actions.act_window">
+        <field name="name">Team Management</field>
+        <field name="res_model">qa.team</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_qa_team_list" model="ir.ui.view">
+        <field name="name">qa.team.list</field>
+        <field name="model">qa.team</field>
+        <field name="arch" type="xml">
+            <list string="QA Teams">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="lead_id" widget="many2one_avatar_user"/>
+                <field name="member_count"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_qa_team_form" model="ir.ui.view">
+        <field name="name">qa.team.form</field>
+        <field name="model">qa.team</field>
+        <field name="arch" type="xml">
+            <form string="QA Team">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="lead_id" widget="many2one_avatar_user"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="member_count"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Members">
+                            <field name="member_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        </page>
+                        <page string="Projects">
+                            <field name="project_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="code"/>
+                                    <field name="status"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Description">
+                            <field name="description"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_qa_team_search" model="ir.ui.view">
+        <field name="name">qa.team.search</field>
+        <field name="model">qa.team</field>
+        <field name="arch" type="xml">
+            <search string="Search Teams">
+                <field name="name"/>
+                <field name="lead_id"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+</odoo>

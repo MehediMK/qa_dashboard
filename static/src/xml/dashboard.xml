@@ -1,0 +1,426 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="qa_dashboard.Dashboard">
+        <div class="o_qa_dashboard" t-att-class="props.className or ''">
+
+            <!-- Header = -->
+            <div class="o_qa_header">
+                <div class="o_qa_title">
+                    <span class="o_qa_logo">QA</span>
+                    <div>
+                        <h1>Quality Command Centre</h1>
+                        <p class="text-muted mb-0">
+                            Live quality signals from projects, executions, reviews and defects.
+                        </p>
+                    </div>
+                </div>
+                <div class="o_qa_header_actions">
+                    <span t-if="lastUpdatedLabel" class="o_qa_updated">
+                        Updated <t t-esc="lastUpdatedLabel"/>
+                    </span>
+                    <label class="o_qa_auto_refresh">
+                        Auto refresh
+                        <select t-on-change="onAutoRefreshChange" t-att-value="state.autoRefresh">
+                            <option value="0">Off</option>
+                            <option value="30">30s</option>
+                            <option value="60">1m</option>
+                            <option value="300">5m</option>
+                        </select>
+                    </label>
+                    <button class="btn btn-primary o_qa_refresh" t-on-click="refresh"
+                            t-att-disabled="state.refreshing">
+                        <i class="fa fa-refresh" t-att-class="{'fa-spin': state.refreshing}"/>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filters = -->
+            <div class="o_qa_filters">
+                <label>
+                    <span>Project</span>
+                    <select name="project_id" t-on-change="onFilterChange" t-att-value="state.filters.project_id">
+                        <option value="">All projects</option>
+                        <t t-foreach="state.data?.filters?.projects or []" t-as="project" t-key="project.id">
+                            <option t-att-value="project.id"
+                                    t-att-selected="isSelected(project.id, state.filters.project_id)">
+                                <t t-esc="project.name"/>
+                            </option>
+                        </t>
+                    </select>
+                </label>
+                <label>
+                    <span>Website</span>
+                    <select name="website_id" t-on-change="onFilterChange" t-att-value="state.filters.website_id">
+                        <option value="">All websites</option>
+                        <t t-foreach="state.data?.filters?.websites or []" t-as="website" t-key="website.id">
+                            <option t-att-value="website.id"
+                                    t-att-selected="isSelected(website.id, state.filters.website_id)">
+                                <t t-esc="website.name"/>
+                            </option>
+                        </t>
+                    </select>
+                </label>
+                <label>
+                    <span>Environment</span>
+                    <select name="environment_id" t-on-change="onFilterChange" t-att-value="state.filters.environment_id">
+                        <option value="">All environments</option>
+                        <t t-foreach="state.data?.filters?.environments or []" t-as="environment" t-key="environment.id">
+                            <option t-att-value="environment.id"
+                                    t-att-selected="isSelected(environment.id, state.filters.environment_id)">
+                                <t t-esc="environment.name"/>
+                            </option>
+                        </t>
+                    </select>
+                </label>
+                <label>
+                    <span>Module</span>
+                    <select name="module_id" t-on-change="onFilterChange" t-att-value="state.filters.module_id">
+                        <option value="">All modules</option>
+                        <t t-foreach="state.data?.filters?.modules or []" t-as="module" t-key="module.id">
+                            <option t-att-value="module.id"
+                                    t-att-selected="isSelected(module.id, state.filters.module_id)">
+                                <t t-esc="module.name"/>
+                            </option>
+                        </t>
+                    </select>
+                </label>
+                <label>
+                    <span>Suite</span>
+                    <select name="suite_id" t-on-change="onFilterChange" t-att-value="state.filters.suite_id">
+                        <option value="">All suites</option>
+                        <t t-foreach="state.data?.filters?.suites or []" t-as="suite" t-key="suite.id">
+                            <option t-att-value="suite.id"
+                                    t-att-selected="isSelected(suite.id, state.filters.suite_id)">
+                                <t t-esc="suite.name"/>
+                            </option>
+                        </t>
+                    </select>
+                </label>
+                <label>
+                    <span>Engineer</span>
+                    <select name="engineer_id" t-on-change="onFilterChange" t-att-value="state.filters.engineer_id">
+                        <option value="">All engineers</option>
+                        <t t-foreach="state.data?.filters?.engineers or []" t-as="engineer" t-key="engineer.id">
+                            <option t-att-value="engineer.id"
+                                    t-att-selected="isSelected(engineer.id, state.filters.engineer_id)">
+                                <t t-esc="engineer.name"/>
+                            </option>
+                        </t>
+                    </select>
+                </label>
+                <label>
+                    <span>Test type</span>
+                    <select name="test_type" t-on-change="onFilterChange" t-att-value="state.filters.test_type">
+                        <option value="">All types</option>
+                        <t t-foreach="testTypes" t-as="type" t-key="type[0]">
+                            <option t-att-value="type[0]"
+                                    t-att-selected="type[0] === state.filters.test_type">
+                                <t t-esc="type[1]"/>
+                            </option>
+                        </t>
+                    </select>
+                </label>
+                <label>
+                    <span>Run status</span>
+                    <select name="run_status" t-on-change="onFilterChange" t-att-value="state.filters.run_status">
+                        <option value="">Any status</option>
+                        <t t-foreach="runStatuses" t-as="status" t-key="status[0]">
+                            <option t-att-value="status[0]"
+                                    t-att-selected="status[0] === state.filters.run_status">
+                                <t t-esc="status[1]"/>
+                            </option>
+                        </t>
+                    </select>
+                </label>
+                <label>
+                    <span>From</span>
+                    <input type="date" name="date_from" t-on-change="onFilterChange"
+                           t-att-value="state.filters.date_from"/>
+                </label>
+                <label>
+                    <span>To</span>
+                    <input type="date" name="date_to" t-on-change="onFilterChange"
+                           t-att-value="state.filters.date_to"/>
+                </label>
+                <button class="btn btn-link o_qa_clear" t-on-click="clearFilters">Clear</button>
+            </div>
+
+            <div t-if="state.error" class="alert alert-danger o_qa_error" role="alert">
+                <i class="fa fa-exclamation-triangle"/> <t t-esc="state.error"/>
+            </div>
+
+            <div t-if="state.loading" class="o_qa_loading">
+                <i class="fa fa-circle-o-notch fa-spin"/> Loading quality data…
+            </div>
+
+            <t t-else="">
+                <!-- KPI cards = -->
+                <div class="o_qa_kpis">
+                    <button class="o_qa_kpi" t-on-click="() => this.openModel('qa.project')">
+                        <span class="o_qa_kpi_icon o_qa_blue"><i class="fa fa-folder-open"/></span>
+                        <span class="o_qa_kpi_value"><t t-esc="formatNumber(kpis.projects)"/></span>
+                        <span class="o_qa_kpi_label">Projects</span>
+                        <span class="o_qa_kpi_meta"><t t-esc="formatNumber(kpis.active_projects)"/> active</span>
+                    </button>
+                    <button class="o_qa_kpi" t-on-click="() => this.openCases()">
+                        <span class="o_qa_kpi_icon o_qa_indigo"><i class="fa fa-list-check"/></span>
+                        <span class="o_qa_kpi_value"><t t-esc="formatNumber(kpis.test_cases)"/></span>
+                        <span class="o_qa_kpi_label">Test cases</span>
+                        <span class="o_qa_kpi_meta"><t t-esc="formatNumber(kpis.automated_cases)"/> automated</span>
+                    </button>
+                    <button class="o_qa_kpi" t-on-click="() => this.openModel('qa.test.run')">
+                        <span class="o_qa_kpi_icon o_qa_teal"><i class="fa fa-play-circle"/></span>
+                        <span class="o_qa_kpi_value"><t t-esc="formatNumber(kpis.executions)"/></span>
+                        <span class="o_qa_kpi_label">Executions</span>
+                        <span class="o_qa_kpi_meta">avg <t t-esc="formatNumber(kpis.avg_duration, 0)"/>s</span>
+                    </button>
+                    <button class="o_qa_kpi" t-on-click="() => this.openModel('qa.test.result')">
+                        <span class="o_qa_kpi_icon" t-att-class="passRateClass(kpis.pass_rate)">
+                            <i class="fa fa-check-circle"/>
+                        </span>
+                        <span class="o_qa_kpi_value"><t t-esc="formatPercent(kpis.pass_rate)"/></span>
+                        <span class="o_qa_kpi_label">Pass rate</span>
+                        <span class="o_qa_kpi_meta"><t t-esc="formatPercent(kpis.failure_rate)"/> failed</span>
+                    </button>
+                    <button class="o_qa_kpi" t-on-click="openBugs">
+                        <span class="o_qa_kpi_icon o_qa_red"><i class="fa fa-bug"/></span>
+                        <span class="o_qa_kpi_value"><t t-esc="formatNumber(kpis.open_bugs)"/></span>
+                        <span class="o_qa_kpi_label">Open bugs</span>
+                        <span class="o_qa_kpi_meta"><t t-esc="formatNumber(kpis.critical_bugs)"/> critical</span>
+                    </button>
+                    <button class="o_qa_kpi" t-on-click="openPendingReviews">
+                        <span class="o_qa_kpi_icon o_qa_amber"><i class="fa fa-clipboard-check"/></span>
+                        <span class="o_qa_kpi_value"><t t-esc="formatNumber(kpis.pending_reviews)"/></span>
+                        <span class="o_qa_kpi_label">Pending reviews</span>
+                        <span class="o_qa_kpi_meta"><t t-esc="formatNumber(kpis.review_turnaround_hours, 1)"/>h turnaround</span>
+                    </button>
+                    <button class="o_qa_kpi" t-on-click="() => this.openCases([['automation_status', '=', 'automated']])">
+                        <span class="o_qa_kpi_icon o_qa_violet"><i class="fa fa-robot"/></span>
+                        <span class="o_qa_kpi_value"><t t-esc="formatNumber(kpis.automated_cases)"/></span>
+                        <span class="o_qa_kpi_label">Automated</span>
+                        <span class="o_qa_kpi_meta"><t t-esc="formatNumber(kpis.manual_cases)"/> manual</span>
+                    </button>
+                    <button class="o_qa_kpi" t-on-click="openFailedResults">
+                        <span class="o_qa_kpi_icon o_qa_orange"><i class="fa fa-wave-square"/></span>
+                        <span class="o_qa_kpi_value"><t t-esc="formatNumber(kpis.flaky)"/></span>
+                        <span class="o_qa_kpi_label">Flaky results</span>
+                        <span class="o_qa_kpi_meta"><t t-esc="formatNumber(kpis.blocked)"/> blocked</span>
+                    </button>
+                </div>
+
+                <!-- Trend and severity = -->
+                <div class="o_qa_grid o_qa_grid_2">
+                    <section class="o_qa_card">
+                        <header>
+                            <h2>Execution trend</h2>
+                            <span class="o_qa_legend">
+                                <i class="o_qa_dot o_qa_passed"/> passed
+                                <i class="o_qa_dot o_qa_failed"/> failed
+                                <i class="o_qa_dot o_qa_blocked"/> blocked
+                                <i class="o_qa_dot o_qa_flaky"/> flaky
+                                <i class="o_qa_dot o_qa_skipped"/> skipped
+                            </span>
+                        </header>
+                        <div class="o_qa_chart" t-if="state.data.trend.length">
+                            <div class="o_qa_chart_bars">
+                                <t t-foreach="state.data.trend" t-as="row" t-key="row.date">
+                                    <t t-set="bar" t-value="trendBars(row)"/>
+                                    <div class="o_qa_chart_column" t-att-title="row.date + ' — ' + trendTotal(row) + ' results'">
+                                        <div class="o_qa_bar" t-att-style="'height:' + bar.height">
+                                            <span class="o_qa_seg o_qa_skipped" t-att-style="'height:' + bar.skipped"/>
+                                            <span class="o_qa_seg o_qa_flaky" t-att-style="'height:' + bar.flaky"/>
+                                            <span class="o_qa_seg o_qa_blocked" t-att-style="'height:' + bar.blocked"/>
+                                            <span class="o_qa_seg o_qa_failed" t-att-style="'height:' + bar.failed"/>
+                                            <span class="o_qa_seg o_qa_passed" t-att-style="'height:' + bar.passed"/>
+                                        </div>
+                                        <span class="o_qa_chart_label"><t t-esc="row.date.slice(5)"/></span>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+                        <p t-else="" class="o_qa_empty">No execution results for the selected filters.</p>
+                    </section>
+
+                    <section class="o_qa_card">
+                        <header>
+                            <h2>Defects by severity</h2>
+                            <button class="btn btn-link btn-sm" t-on-click="openBugs">View all</button>
+                        </header>
+                        <div class="o_qa_severity_total">
+                            <strong><t t-esc="formatNumber(kpis.open_bugs)"/></strong>
+                            <span>open defects</span>
+                        </div>
+                        <div class="o_qa_severity_list" t-if="bugSeverityRows.length">
+                            <t t-foreach="bugSeverityRows" t-as="row" t-key="row.key">
+                                <div class="o_qa_severity_row">
+                                    <span class="o_qa_severity_label"><t t-esc="row.label"/></span>
+                                    <div class="o_qa_progress">
+                                        <span t-att-class="'o_qa_fill o_qa_' + row.key"
+                                              t-att-style="'width:' + row.percent + '%'"/>
+                                    </div>
+                                    <span class="o_qa_severity_value"><t t-esc="row.value"/></span>
+                                </div>
+                            </t>
+                        </div>
+                        <p t-else="" class="o_qa_empty">No defects recorded.</p>
+                    </section>
+                </div>
+
+                <!-- Project comparison and module coverage = -->
+                <div class="o_qa_grid o_qa_grid_2">
+                    <section class="o_qa_card">
+                        <header>
+                            <h2>Project comparison</h2>
+                            <span class="text-muted small">results by status</span>
+                        </header>
+                        <div class="o_qa_table_wrap" t-if="state.data.project_comparison.length">
+                            <table class="table table-sm o_qa_table">
+                                <thead>
+                                    <tr>
+                                        <th>Project</th>
+                                        <th class="text-end">Passed</th>
+                                        <th class="text-end">Failed</th>
+                                        <th class="text-end">Total</th>
+                                        <th>Health</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="state.data.project_comparison" t-as="row" t-key="row.name">
+                                        <tr>
+                                            <td><t t-esc="row.name"/></td>
+                                            <td class="text-end text-success"><t t-esc="row.passed"/></td>
+                                            <td class="text-end text-danger"><t t-esc="row.failed"/></td>
+                                            <td class="text-end"><t t-esc="row.total"/></td>
+                                            <td>
+                                                <div class="o_qa_progress">
+                                                    <span class="o_qa_fill o_qa_passed"
+                                                          t-att-style="'width:' + barWidth(row.passed, row.total)"/>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p t-else="" class="o_qa_empty">No project results yet.</p>
+                    </section>
+
+                    <section class="o_qa_card">
+                        <header>
+                            <h2>Automation coverage</h2>
+                            <span class="text-muted small">by functional module</span>
+                        </header>
+                        <div t-if="state.data.module_coverage.length" class="o_qa_coverage_list">
+                            <t t-foreach="state.data.module_coverage" t-as="row" t-key="row.name">
+                                <div class="o_qa_coverage_row">
+                                    <div class="o_qa_coverage_head">
+                                        <span><t t-esc="row.name"/></span>
+                                        <span class="text-muted">
+                                            <t t-esc="row.automated"/> / <t t-esc="row.total"/>
+                                        </span>
+                                    </div>
+                                    <div class="o_qa_progress">
+                                        <span class="o_qa_fill o_qa_indigo"
+                                              t-att-style="'width:' + barWidth(row.automated, row.total)"/>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                        <p t-else="" class="o_qa_empty">No modules configured.</p>
+                    </section>
+                </div>
+
+                <!-- Team workload and flaky cases = -->
+                <div class="o_qa_grid o_qa_grid_2">
+                    <section class="o_qa_card">
+                        <header>
+                            <h2>Engineer workload</h2>
+                            <span class="text-muted small">test cases owned</span>
+                        </header>
+                        <div t-if="state.data.team_workload.length" class="o_qa_workload">
+                            <t t-foreach="state.data.team_workload" t-as="row" t-key="row.name">
+                                <div class="o_qa_workload_row">
+                                    <span class="o_qa_avatar" t-esc="row.name.slice(0, 2).toUpperCase()"/>
+                                    <span class="o_qa_workload_name"><t t-esc="row.name"/></span>
+                                    <span class="badge rounded-pill text-bg-light"><t t-esc="row.cases"/></span>
+                                </div>
+                            </t>
+                        </div>
+                        <p t-else="" class="o_qa_empty">No cases assigned.</p>
+                    </section>
+
+                    <section class="o_qa_card">
+                        <header>
+                            <h2>Flaky hotspots</h2>
+                            <span class="text-muted small">cases with flaky results</span>
+                        </header>
+                        <div t-if="state.data.flaky_cases.length" class="o_qa_flaky">
+                            <t t-foreach="state.data.flaky_cases" t-as="row" t-key="row.name">
+                                <div class="o_qa_flaky_row">
+                                    <span class="o_qa_flaky_name"><t t-esc="row.name"/></span>
+                                    <span class="badge text-bg-warning"><t t-esc="row.flaky"/> flaky</span>
+                                    <span class="text-muted small"><t t-esc="row.total"/> runs</span>
+                                </div>
+                            </t>
+                        </div>
+                        <p t-else="" class="o_qa_empty">No flaky executions recorded.</p>
+                    </section>
+                </div>
+
+                <!-- Recent runs = -->
+                <section class="o_qa_card o_qa_recent">
+                    <header>
+                        <h2>Recent executions</h2>
+                        <button class="btn btn-link btn-sm" t-on-click="() => this.openModel('qa.test.run')">
+                            Execution history
+                        </button>
+                    </header>
+                    <div class="o_qa_table_wrap" t-if="state.data.recent_runs.length">
+                        <table class="table table-hover o_qa_table">
+                            <thead>
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>Run</th>
+                                    <th>Project</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Progress</th>
+                                    <th class="text-end">Pass rate</th>
+                                    <th>Started</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="state.data.recent_runs" t-as="run" t-key="run.id">
+                                    <tr class="o_qa_clickable" t-on-click="() => this.openRun(run.id)">
+                                        <td><strong><t t-esc="run.reference"/></strong></td>
+                                        <td><t t-esc="run.name"/></td>
+                                        <td><t t-esc="run.project_id ? run.project_id[1] : ''"/></td>
+                                        <td><t t-esc="run.run_type"/></td>
+                                        <td>
+                                            <span t-att-class="'o_qa_badge o_qa_badge_' + run.status">
+                                                <t t-esc="statusLabel(run.status)"/>
+                                            </span>
+                                        </td>
+                                        <td class="text-end">
+                                            <t t-esc="run.total_count - run.failed_count"/> / <t t-esc="run.total_count"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-att-class="passRateClass(run.pass_rate)">
+                                                <t t-esc="formatPercent(run.pass_rate)"/>
+                                            </span>
+                                        </td>
+                                        <td class="text-muted small"><t t-esc="formatDate(run.started_at)"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p t-else="" class="o_qa_empty">No executions yet. Start a run from Test Execution.</p>
+                </section>
+            </t>
+        </div>
+    </t>
+
+</templates>

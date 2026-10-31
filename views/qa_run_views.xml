@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_qa_run" model="ir.actions.act_window">
+        <field name="name">Execution History</field>
+        <field name="res_model">qa.test.run</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_qa_run_new" model="ir.actions.act_window">
+        <field name="name">New Test Run</field>
+        <field name="res_model">qa.test.run</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'default_run_type': 'manual', 'default_framework': 'manual'}</field>
+    </record>
+    <record id="action_qa_run_active" model="ir.actions.act_window">
+        <field name="name">Active Executions</field>
+        <field name="res_model">qa.test.run</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('status', 'in', ('queued', 'running'))]</field>
+    </record>
+    <record id="action_qa_run_scheduled" model="ir.actions.act_window">
+        <field name="name">Scheduled Executions</field>
+        <field name="res_model">qa.test.run</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('run_type', 'in', ('scheduled', 'cicd'))]</field>
+    </record>
+
+    <record id="view_qa_run_list" model="ir.ui.view">
+        <field name="name">qa.test.run.list</field>
+        <field name="model">qa.test.run</field>
+        <field name="arch" type="xml">
+            <list string="Test Runs" decoration-success="status == 'completed'" decoration-danger="status == 'failed'" decoration-info="status in ('queued', 'running')">
+                <field name="reference"/>
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="environment_id"/>
+                <field name="run_type"/>
+                <field name="framework"/>
+                <field name="status" widget="badge"/>
+                <field name="progress" widget="progressbar"/>
+                <field name="pass_rate"/>
+                <field name="failed_count"/>
+                <field name="total_count"/>
+                <field name="review_state" widget="badge"/>
+                <field name="triggered_by_id" widget="many2one_avatar_user"/>
+                <field name="started_at"/>
+                <field name="duration"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_qa_run_form" model="ir.ui.view">
+        <field name="name">qa.test.run.form</field>
+        <field name="model">qa.test.run</field>
+        <field name="arch" type="xml">
+            <form string="Test Run">
+                <header>
+                    <button name="action_start" type="object" string="Start Manual Run" class="btn-primary" invisible="status not in ('draft', 'queued')"/>
+                    <button name="action_queue" type="object" string="Queue for Automation" class="btn-primary" invisible="run_type == 'manual' or status not in ('draft',)"/>
+                    <button name="action_complete" type="object" string="Complete Run" class="btn-primary" invisible="status not in ('running', 'queued')"/>
+                    <button name="action_rerun_failed" type="object" string="Rerun Failed" invisible="failed_count == 0"/>
+                    <button name="action_submit_review" type="object" string="Submit for Review" class="btn-secondary" invisible="status not in ('completed', 'failed')"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="status not in ('draft', 'queued', 'running')"/>
+                    <button name="action_open_results" type="object" string="Results" class="btn-secondary"/>
+                    <field name="status" widget="statusbar" statusbar_visible="draft,queued,running,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_reviews" type="object" class="oe_stat_button" icon="fa-check-square">
+                            <field name="review_state" widget="statinfo" string="Review"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                        <h2><field name="reference" readonly="1"/></h2>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="project_id"/>
+                            <field name="website_id" domain="[('project_id', '=', project_id)]"/>
+                            <field name="environment_id" domain="[('project_id', '=', project_id)]"/>
+                            <field name="run_type"/>
+                            <field name="framework"/>
+                            <field name="priority"/>
+                            <field name="triggered_by_id" widget="many2one_avatar_user"/>
+                        </group>
+                        <group string="Execution Settings">
+                            <field name="retries"/>
+                            <field name="parallelism"/>
+                            <field name="timeout"/>
+                            <field name="worker_id"/>
+                            <field name="branch"/>
+                            <field name="commit_sha"/>
+                            <field name="build_number"/>
+                            <field name="idempotency_key"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="started_at"/>
+                            <field name="finished_at"/>
+                            <field name="duration"/>
+                            <field name="progress"/>
+                        </group>
+                        <group>
+                            <field name="total_count"/>
+                            <field name="passed_count"/>
+                            <field name="failed_count"/>
+                            <field name="blocked_count"/>
+                            <field name="skipped_count"/>
+                            <field name="flaky_count"/>
+                            <field name="pass_rate"/>
+                        </group>
+                    </group>
+                    <field name="summary" readonly="1"/>
+                    <notebook>
+                        <page string="Test Selection">
+                            <group>
+                                <field name="suite_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                                <field name="case_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            </group>
+                        </page>
+                        <page string="Results">
+                            <field name="result_ids">
+                                <list>
+                                    <field name="sequence"/>
+                                    <field name="case_id"/>
+                                    <field name="case_version_id"/>
+                                    <field name="status" widget="badge"/>
+                                    <field name="duration"/>
+                                    <field name="executed_by_id"/>
+                                    <field name="is_override"/>
+                                    <field name="actual_result"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Logs">
+                            <field name="log_ids">
+                                <list>
+                                    <field name="create_date"/>
+                                    <field name="level"/>
+                                    <field name="source"/>
+                                    <field name="message"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Artifacts">
+                            <field name="artifact_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="artifact_type"/>
+                                    <field name="file_name"/>
+                                    <field name="file_size"/>
+                                    <field name="create_date"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_qa_run_search" model="ir.ui.view">
+        <field name="name">qa.test.run.search</field>
+        <field name="model">qa.test.run</field>
+        <field name="arch" type="xml">
+            <search string="Search Test Runs">
+                <field name="reference"/>
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="environment_id"/>
+                <field name="triggered_by_id"/>
+                <filter name="running" string="Running" domain="[('status', '=', 'running')]"/>
+                <filter name="queued" string="Queued" domain="[('status', '=', 'queued')]"/>
+                <filter name="failed" string="Failed" domain="[('status', '=', 'failed')]"/>
+                <filter name="pending_review" string="Pending Review" domain="[('review_state', '=', 'pending')]"/>
+                <separator/>
+                <filter name="automated" string="Automated" domain="[('run_type', 'in', ('automated', 'cicd', 'scheduled'))]"/>
+                <group>
+                    <filter name="group_project" string="Project" context="{'group_by': 'project_id'}"/>
+                    <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                    <filter name="group_type" string="Run Type" context="{'group_by': 'run_type'}"/>
+                    <filter name="group_date" string="Date" context="{'group_by': 'started_at:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_qa_result" model="ir.actions.act_window">
+        <field name="name">Test Results</field>
+        <field name="res_model">qa.test.result</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="view_qa_result_list" model="ir.ui.view">
+        <field name="name">qa.test.result.list</field>
+        <field name="model">qa.test.result</field>
+        <field name="arch" type="xml">
+            <list decoration-success="status == 'passed'" decoration-danger="status == 'failed'" decoration-warning="status == 'blocked'">
+                <field name="run_id"/>
+                <field name="sequence"/>
+                <field name="case_id"/>
+                <field name="status" widget="badge"/>
+                <field name="duration"/>
+                <field name="executed_by_id"/>
+                <field name="is_override"/>
+                <field name="finished_at"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_qa_result_form" model="ir.ui.view">
+        <field name="name">qa.test.result.form</field>
+        <field name="model">qa.test.result</field>
+        <field name="arch" type="xml">
+            <form string="Test Result">
+                <header>
+                    <button name="action_pass" type="object" string="Pass" class="btn-success"/>
+                    <button name="action_fail" type="object" string="Fail" class="btn-danger"/>
+                    <button name="action_block" type="object" string="Block"/>
+                    <button name="action_skip" type="object" string="Skip"/>
+                    <button name="action_flaky" type="object" string="Flaky"/>
+                    <button name="action_override" type="object" string="Apply Override" groups="qa_dashboard.group_qa_lead,qa_dashboard.group_qa_admin"/>
+                    <button name="action_create_bug" type="object" string="Report Bug" class="btn-primary"/>
+                    <field name="status" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="case_id" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="run_id" readonly="1"/>
+                            <field name="case_version_id" readonly="1"/>
+                            <field name="sequence"/>
+                            <field name="duration"/>
+                            <field name="executed_by_id"/>
+                            <field name="started_at"/>
+                            <field name="finished_at"/>
+                        </group>
+                        <group string="Override">
+                            <field name="is_override" readonly="1"/>
+                            <field name="original_status" readonly="1"/>
+                            <field name="override_by_id" readonly="1"/>
+                            <field name="override_date" readonly="1"/>
+                            <field name="override_reason" placeholder="Mandatory justification for override"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="actual_result" placeholder="Actual observed result"/>
+                        <field name="comments" placeholder="Execution comments"/>
+                    </group>
+                    <notebook>
+                        <page string="Steps">
+                            <field name="step_execution_ids">
+                                <list editable="bottom">
+                                    <field name="sequence"/>
+                                    <field name="action"/>
+                                    <field name="expected_result"/>
+                                    <field name="status"/>
+                                    <field name="actual_result"/>
+                                    <field name="duration"/>
+                                    <field name="error_message"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Logs">
+                            <field name="log_ids">
+                                <list>
+                                    <field name="create_date"/>
+                                    <field name="level"/>
+                                    <field name="source"/>
+                                    <field name="message"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Artifacts">
+                            <field name="artifact_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="artifact_type"/>
+                                    <field name="file_name"/>
+                                    <field name="file_size"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Defects">
+                            <field name="bug_ids">
+                                <list>
+                                    <field name="reference"/>
+                                    <field name="name"/>
+                                    <field name="severity"/>
+                                    <field name="status"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_qa_worker" model="ir.actions.act_window">
+        <field name="name">Automation Workers</field>
+        <field name="res_model">qa.execution.worker</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="view_qa_worker_list" model="ir.ui.view">
+        <field name="name">qa.execution.worker.list</field>
+        <field name="model">qa.execution.worker</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'online'" decoration-info="state == 'busy'" decoration-danger="state == 'offline'">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="state" widget="badge"/>
+                <field name="hostname"/>
+                <field name="frameworks"/>
+                <field name="active_jobs"/>
+                <field name="max_concurrency"/>
+                <field name="last_seen"/>
+                <field name="worker_version"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_qa_worker_form" model="ir.ui.view">
+        <field name="name">qa.execution.worker.form</field>
+        <field name="model">qa.execution.worker</field>
+        <field name="arch" type="xml">
+            <form string="Automation Worker">
+                <header>
+                    <button name="action_generate_token" type="object" string="Generate New Token" class="btn-primary" groups="qa_dashboard.group_qa_admin"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="state"/>
+                            <field name="hostname"/>
+                            <field name="frameworks"/>
+                        </group>
+                        <group>
+                            <field name="max_concurrency"/>
+                            <field name="active_jobs"/>
+                            <field name="last_seen"/>
+                            <field name="worker_version"/>
+                            <field name="active"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Runs">
+                            <field name="run_ids">
+                                <list>
+                                    <field name="reference"/>
+                                    <field name="status"/>
+                                    <field name="started_at"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_qa_execution_log" model="ir.actions.act_window">
+        <field name="name">Execution Logs</field>
+        <field name="res_model">qa.execution.log</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="view_qa_execution_log_list" model="ir.ui.view">
+        <field name="name">qa.execution.log.list</field>
+        <field name="model">qa.execution.log</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false">
+                <field name="create_date"/>
+                <field name="run_id"/>
+                <field name="level"/>
+                <field name="source"/>
+                <field name="message"/>
+            </list>
+        </field>
+    </record>
+</odoo>

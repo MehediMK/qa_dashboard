@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_qa_settings" model="ir.actions.act_window">
+        <field name="name">QA Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'qa_dashboard'}</field>
+    </record>
+
+    <record id="view_qa_settings_form" model="ir.ui.view">
+        <field name="name">qa.res.config.settings.form</field>
+        <field name="model">res.config.settings</field>
+        <field name="arch" type="xml">
+            <form string="QA Settings">
+                <app name="qa_dashboard" string="QA Dashboard">
+                    <block title="Quality Workflow">
+                        <setting id="qa_require_review_on_change" string="Test Case Review" help="Return approved test cases to review when their content changes.">
+                            <field name="qa_require_review_on_change"/>
+                        </setting>
+                        <setting id="qa_require_independent_review" string="Independent Review" help="Prevent engineers from reviewing their own executions.">
+                            <field name="qa_require_independent_review"/>
+                        </setting>
+                    </block>
+                    <block title="Execution">
+                        <setting id="qa_default_execution_timeout" string="Default Timeout" help="Default execution timeout in seconds.">
+                            <field name="qa_default_execution_timeout"/>
+                        </setting>
+                        <setting id="qa_worker_poll_interval" string="Worker Poll Interval" help="Seconds between worker polls.">
+                            <field name="qa_worker_poll_interval"/>
+                        </setting>
+                    </block>
+                    <block title="Storage and Dashboard">
+                        <setting id="qa_artifact_retention_days" string="Artifact Retention" help="Days to keep screenshots, videos and traces.">
+                            <field name="qa_artifact_retention_days"/>
+                        </setting>
+                        <setting id="qa_dashboard_refresh_seconds" string="Dashboard Refresh" help="0 disables automatic refresh.">
+                            <field name="qa_dashboard_refresh_seconds"/>
+                        </setting>
+                    </block>
+                    <block title="Optional AI Assistance">
+                        <setting id="qa_ai_enabled" string="Enable AI Features" help="AI is optional and never required for QA operations.">
+                            <field name="qa_ai_enabled"/>
+                        </setting>
+                    </block>
+                    <block title="Public URL">
+                        <setting id="qa_webhook_public_url" string="Public Odoo URL" help="Used in worker and webhook documentation.">
+                            <field name="qa_webhook_public_url"/>
+                        </setting>
+                    </block>
+                </app>
+            </form>
+        </field>
+    </record>
+</odoo>

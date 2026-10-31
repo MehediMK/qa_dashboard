@@ -1,0 +1,635 @@
+// QA Dashboard – command centre styling.
+// All rules are scoped under .o_qa_dashboard so the addon never leaks styles
+// into the rest of the backend.
+
+$qa-navy: #172033;
+$qa-slate: #5b677d;
+$qa-border: #e3e8ef;
+$qa-surface: #ffffff;
+$qa-canvas: #f5f7fb;
+$qa-primary: #4f46e5;
+$qa-primary-dark: #3730a3;
+$qa-green: #16a34a;
+$qa-red: #dc2626;
+$qa-amber: #d97706;
+$qa-orange: #ea580c;
+$qa-teal: #0d9488;
+$qa-violet: #7c3aed;
+$qa-blue: #2563eb;
+$qa-indigo: #4f46e5;
+
+.o_qa_dashboard {
+    --qa-navy: #{$qa-navy};
+    --qa-slate: #{$qa-slate};
+    --qa-border: #{$qa-border};
+    --qa-surface: #{$qa-surface};
+    --qa-canvas: #{$qa-canvas};
+    --qa-primary: #{$qa-primary};
+    --qa-green: #{$qa-green};
+    --qa-red: #{$qa-red};
+    --qa-amber: #{$qa-amber};
+    --qa-orange: #{$qa-orange};
+    --qa-teal: #{$qa-teal};
+    --qa-violet: #{$qa-violet};
+    --qa-blue: #{$qa-blue};
+    --qa-indigo: #{$qa-indigo};
+
+    min-height: 100%;
+    padding: 18px 22px 36px;
+    background:
+        radial-gradient(circle at 8% -10%, rgba(79, 70, 229, 0.12), transparent 42%),
+        radial-gradient(circle at 92% 0%, rgba(13, 148, 136, 0.10), transparent 38%),
+        var(--qa-canvas);
+    color: var(--qa-navy);
+
+    * {
+        box-sizing: border-box;
+    }
+
+    // ----------------------------------------------------------------
+    // Header
+    // ----------------------------------------------------------------
+    .o_qa_header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+    }
+
+    .o_qa_title {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+
+        h1 {
+            margin: 0;
+            font-size: 1.55rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        p {
+            font-size: 0.86rem;
+        }
+    }
+
+    .o_qa_logo {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        color: #fff;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        background: linear-gradient(135deg, var(--qa-primary), var(--qa-teal));
+        box-shadow: 0 8px 18px rgba(79, 70, 229, 0.32);
+    }
+
+    .o_qa_header_actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .o_qa_updated {
+        font-size: 0.76rem;
+        color: var(--qa-slate);
+    }
+
+    .o_qa_auto_refresh {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.78rem;
+        color: var(--qa-slate);
+
+        select {
+            border: 1px solid var(--qa-border);
+            border-radius: 8px;
+            padding: 5px 8px;
+            background: #fff;
+            color: var(--qa-navy);
+        }
+    }
+
+    .o_qa_refresh {
+        border-radius: 10px;
+        font-weight: 600;
+        box-shadow: 0 6px 14px rgba(79, 70, 229, 0.24);
+
+        i {
+            margin-right: 6px;
+        }
+    }
+
+    // ----------------------------------------------------------------
+    // Filters
+    // ----------------------------------------------------------------
+    .o_qa_filters {
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 12px 14px;
+        margin-bottom: 18px;
+        border: 1px solid var(--qa-border);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.82);
+        backdrop-filter: blur(6px);
+
+        label {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 128px;
+            margin: 0;
+
+            > span {
+                font-size: 0.68rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+                color: var(--qa-slate);
+            }
+        }
+
+        select,
+        input {
+            height: 34px;
+            padding: 4px 9px;
+            border: 1px solid var(--qa-border);
+            border-radius: 9px;
+            background: #fff;
+            color: var(--qa-navy);
+            font-size: 0.82rem;
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+
+            &:focus {
+                border-color: var(--qa-primary);
+                box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+            }
+        }
+    }
+
+    .o_qa_clear {
+        margin-left: auto;
+        font-size: 0.8rem;
+        text-decoration: none;
+    }
+
+    // ----------------------------------------------------------------
+    // KPI cards
+    // ----------------------------------------------------------------
+    .o_qa_kpis {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .o_qa_kpi {
+        position: relative;
+        display: grid;
+        grid-template-columns: 44px 1fr;
+        grid-template-rows: auto auto auto;
+        column-gap: 12px;
+        align-items: center;
+        padding: 14px 16px;
+        border: 1px solid var(--qa-border);
+        border-radius: 15px;
+        background: var(--qa-surface);
+        text-align: left;
+        cursor: pointer;
+        transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+
+        &:hover,
+        &:focus-visible {
+            transform: translateY(-2px);
+            border-color: rgba(79, 70, 229, 0.4);
+            box-shadow: 0 12px 26px rgba(23, 32, 51, 0.10);
+            outline: none;
+        }
+    }
+
+    .o_qa_kpi_icon {
+        grid-row: 1 / span 3;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        font-size: 1.05rem;
+        color: #fff;
+        background: var(--qa-primary);
+    }
+
+    .o_qa_kpi_value {
+        font-size: 1.5rem;
+        font-weight: 750;
+        line-height: 1.1;
+        letter-spacing: -0.03em;
+    }
+
+    .o_qa_kpi_label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--qa-navy);
+    }
+
+    .o_qa_kpi_meta {
+        font-size: 0.7rem;
+        color: var(--qa-slate);
+    }
+
+    .o_qa_blue { background: var(--qa-blue); }
+    .o_qa_indigo { background: var(--qa-indigo); }
+    .o_qa_teal { background: var(--qa-teal); }
+    .o_qa_red { background: var(--qa-red); }
+    .o_qa_amber { background: var(--qa-amber); }
+    .o_qa_violet { background: var(--qa-violet); }
+    .o_qa_orange { background: var(--qa-orange); }
+    .o_qa_good { color: var(--qa-green); }
+    .o_qa_warn { color: var(--qa-amber); }
+    .o_qa_bad { color: var(--qa-red); }
+
+    .o_qa_kpi_icon.o_qa_good { background: var(--qa-green); color: #fff; }
+    .o_qa_kpi_icon.o_qa_warn { background: var(--qa-amber); color: #fff; }
+    .o_qa_kpi_icon.o_qa_bad { background: var(--qa-red); color: #fff; }
+
+    // ----------------------------------------------------------------
+    // Layout / cards
+    // ----------------------------------------------------------------
+    .o_qa_grid {
+        display: grid;
+        gap: 16px;
+        margin-bottom: 16px;
+    }
+
+    .o_qa_grid_2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .o_qa_card {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        padding: 16px 18px;
+        border: 1px solid var(--qa-border);
+        border-radius: 16px;
+        background: var(--qa-surface);
+        box-shadow: 0 2px 10px rgba(23, 32, 51, 0.04);
+
+        > header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+
+            h2 {
+                margin: 0;
+                font-size: 0.98rem;
+                font-weight: 700;
+                letter-spacing: -0.01em;
+            }
+        }
+    }
+
+    .o_qa_empty {
+        margin: 8px 0;
+        padding: 22px 10px;
+        text-align: center;
+        font-size: 0.82rem;
+        color: var(--qa-slate);
+        border: 1px dashed var(--qa-border);
+        border-radius: 12px;
+    }
+
+    .o_qa_loading {
+        padding: 70px 20px;
+        text-align: center;
+        font-size: 0.9rem;
+        color: var(--qa-slate);
+
+        i {
+            margin-right: 8px;
+        }
+    }
+
+    .o_qa_error {
+        border-radius: 12px;
+        font-size: 0.85rem;
+    }
+
+    // ----------------------------------------------------------------
+    // Trend chart
+    // ----------------------------------------------------------------
+    .o_qa_legend {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.68rem;
+        color: var(--qa-slate);
+    }
+
+    .o_qa_dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        margin-right: 4px;
+        border-radius: 50%;
+        vertical-align: middle;
+    }
+
+    .o_qa_chart {
+        flex: 1;
+        min-height: 210px;
+        padding-top: 6px;
+    }
+
+    .o_qa_chart_bars {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        height: 200px;
+        overflow-x: auto;
+        padding: 0 2px 4px;
+    }
+
+    .o_qa_chart_column {
+        display: flex;
+        flex: 1 0 26px;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        height: 100%;
+        max-width: 54px;
+    }
+
+    .o_qa_bar {
+        display: flex;
+        flex-direction: column-reverse;
+        width: 100%;
+        max-width: 28px;
+        min-height: 2px;
+        border-radius: 6px 6px 3px 3px;
+        overflow: hidden;
+        background: #eef1f7;
+        transition: filter 0.15s;
+
+        &:hover {
+            filter: brightness(1.08);
+        }
+    }
+
+    .o_qa_seg {
+        display: block;
+        width: 100%;
+        min-height: 0;
+    }
+
+    .o_qa_chart_label {
+        margin-top: 6px;
+        font-size: 0.62rem;
+        color: var(--qa-slate);
+        white-space: nowrap;
+    }
+
+    // Status colours shared by bars, dots and progress fills.
+    .o_qa_passed { background: var(--qa-green); }
+    .o_qa_failed { background: var(--qa-red); }
+    .o_qa_blocked { background: var(--qa-amber); }
+    .o_qa_flaky { background: var(--qa-orange); }
+    .o_qa_skipped { background: #94a3b8; }
+    .o_qa_major { background: var(--qa-amber); }
+    .o_qa_critical { background: var(--qa-red); }
+    .o_qa_blocker { background: #7f1d1d; }
+    .o_qa_minor { background: #94a3b8; }
+    .o_qa_unknown { background: #cbd5e1; }
+
+    // ----------------------------------------------------------------
+    // Severity
+    // ----------------------------------------------------------------
+    .o_qa_severity_total {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 14px;
+
+        strong {
+            font-size: 2rem;
+            letter-spacing: -0.04em;
+        }
+
+        span {
+            font-size: 0.8rem;
+            color: var(--qa-slate);
+        }
+    }
+
+    .o_qa_severity_list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .o_qa_severity_row {
+        display: grid;
+        grid-template-columns: 78px 1fr 34px;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.78rem;
+    }
+
+    .o_qa_severity_label {
+        color: var(--qa-slate);
+    }
+
+    .o_qa_severity_value {
+        text-align: right;
+        font-weight: 700;
+    }
+
+    // ----------------------------------------------------------------
+    // Progress bars
+    // ----------------------------------------------------------------
+    .o_qa_progress {
+        display: block;
+        height: 7px;
+        width: 100%;
+        border-radius: 999px;
+        overflow: hidden;
+        background: #eef1f7;
+    }
+
+    .o_qa_fill {
+        display: block;
+        height: 100%;
+        min-width: 2px;
+        border-radius: inherit;
+        transition: width 0.25s ease;
+    }
+
+    // ----------------------------------------------------------------
+    // Tables
+    // ----------------------------------------------------------------
+    .o_qa_table_wrap {
+        overflow-x: auto;
+    }
+
+    .o_qa_table {
+        margin: 0;
+        font-size: 0.8rem;
+
+        thead th {
+            border-bottom: 1px solid var(--qa-border);
+            font-size: 0.66rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--qa-slate);
+            white-space: nowrap;
+        }
+
+        tbody td {
+            vertical-align: middle;
+            border-color: #f0f2f6;
+        }
+    }
+
+    .o_qa_clickable {
+        cursor: pointer;
+
+        &:hover {
+            background: rgba(79, 70, 229, 0.05);
+        }
+    }
+
+    .o_qa_badge {
+        display: inline-block;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 0.68rem;
+        font-weight: 700;
+        background: #eef1f7;
+        color: var(--qa-slate);
+    }
+
+    .o_qa_badge_completed { background: #dcfce7; color: #166534; }
+    .o_qa_badge_failed { background: #fee2e2; color: #991b1b; }
+    .o_qa_badge_running { background: #dbeafe; color: #1e40af; }
+    .o_qa_badge_queued { background: #fef3c7; color: #92400e; }
+    .o_qa_badge_cancelled { background: #f1f5f9; color: #475569; }
+
+    // ----------------------------------------------------------------
+    // Coverage, workload, flaky lists
+    // ----------------------------------------------------------------
+    .o_qa_coverage_list,
+    .o_qa_workload,
+    .o_qa_flaky {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .o_qa_coverage_row {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .o_qa_coverage_head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .o_qa_workload_row,
+    .o_qa_flaky_row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.8rem;
+    }
+
+    .o_qa_avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        font-size: 0.66rem;
+        font-weight: 800;
+        color: #fff;
+        background: linear-gradient(135deg, var(--qa-primary), var(--qa-teal));
+        flex: 0 0 auto;
+    }
+
+    .o_qa_workload_name,
+    .o_qa_flaky_name {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .o_qa_recent {
+        margin-bottom: 0;
+    }
+
+    // ----------------------------------------------------------------
+    // Responsive
+    // ----------------------------------------------------------------
+    @media (max-width: 1200px) {
+        .o_qa_kpis {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 900px) {
+        padding: 14px;
+
+        .o_qa_grid_2 {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .o_qa_header {
+            flex-direction: column;
+        }
+
+        .o_qa_header_actions {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 560px) {
+        .o_qa_kpis {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .o_qa_filters label {
+            min-width: 100%;
+        }
+
+        .o_qa_clear {
+            margin-left: 0;
+        }
+    }
+}
+
+// Keep the dashboard usable inside the Odoo dark-mode surface.
+.o_web_client.o_touch_device .o_qa_dashboard .o_qa_kpi:hover {
+    transform: none;
+}

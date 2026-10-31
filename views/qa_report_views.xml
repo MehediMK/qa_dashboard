@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_qa_report" model="ir.actions.act_window">
+        <field name="name">Report Center</field>
+        <field name="res_model">qa.report</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_qa_report_executive" model="ir.actions.act_window">
+        <field name="name">Executive Reports</field>
+        <field name="res_model">qa.report</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('report_type', '=', 'executive')]</field>
+    </record>
+    <record id="action_qa_report_project" model="ir.actions.act_window">
+        <field name="name">Project Reports</field>
+        <field name="res_model">qa.report</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('report_type', 'in', ('project', 'coverage', 'traceability'))]</field>
+    </record>
+    <record id="action_qa_report_execution" model="ir.actions.act_window">
+        <field name="name">Execution Reports</field>
+        <field name="res_model">qa.report</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('report_type', 'in', ('execution', 'regression'))]</field>
+    </record>
+    <record id="action_qa_report_defect" model="ir.actions.act_window">
+        <field name="name">Defect Reports</field>
+        <field name="res_model">qa.report</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('report_type', '=', 'defect')]</field>
+    </record>
+    <record id="action_qa_report_review" model="ir.actions.act_window">
+        <field name="name">Review Reports</field>
+        <field name="res_model">qa.report</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('report_type', '=', 'review')]</field>
+    </record>
+    <record id="action_qa_script_generation" model="ir.actions.act_window">
+        <field name="name">Script Generator</field>
+        <field name="res_model">qa.script.generation</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_qa_import_history" model="ir.actions.act_window">
+        <field name="name">Import History</field>
+        <field name="res_model">qa.import.history</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_qa_report_list" model="ir.ui.view">
+        <field name="name">qa.report.list</field>
+        <field name="model">qa.report</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="report_type"/>
+                <field name="project_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="export_format"/>
+                <field name="schedule"/>
+                <field name="state" widget="badge"/>
+                <field name="row_count"/>
+                <field name="last_generated"/>
+                <field name="next_run"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_qa_report_form" model="ir.ui.view">
+        <field name="name">qa.report.form</field>
+        <field name="model">qa.report</field>
+        <field name="arch" type="xml">
+            <form string="QA Report">
+                <header>
+                    <button name="action_generate" type="object" string="Generate Report" class="btn-primary"/>
+                    <button name="action_download" type="object" string="Download" invisible="state != 'generated'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,generated,error"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="report_type"/>
+                            <field name="project_id"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="export_format"/>
+                        </group>
+                        <group>
+                            <field name="schedule"/>
+                            <field name="recipients" placeholder="qa@example.com, lead@example.com"/>
+                            <field name="active"/>
+                            <field name="row_count"/>
+                            <field name="last_generated"/>
+                            <field name="next_run"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <field name="error_message" readonly="1"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_qa_report_search" model="ir.ui.view">
+        <field name="name">qa.report.search</field>
+        <field name="model">qa.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="project_id"/>
+                <filter name="scheduled" string="Scheduled" domain="[('schedule', '!=', 'none')]"/>
+                <filter name="generated" string="Generated" domain="[('state', '=', 'generated')]"/>
+                <group>
+                    <filter name="group_type" string="Report Type" context="{'group_by': 'report_type'}"/>
+                    <filter name="group_project" string="Project" context="{'group_by': 'project_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_qa_script_list" model="ir.ui.view">
+        <field name="name">qa.script.generation.list</field>
+        <field name="model">qa.script.generation</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="framework"/>
+                <field name="language"/>
+                <field name="project_id"/>
+                <field name="status" widget="badge"/>
+                <field name="generated_at"/>
+                <field name="created_by_id"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_qa_script_form" model="ir.ui.view">
+        <field name="name">qa.script.generation.form</field>
+        <field name="model">qa.script.generation</field>
+        <field name="arch" type="xml">
+            <form string="Generated Script">
+                <header>
+                    <button name="action_generate" type="object" string="Generate" class="btn-primary"/>
+                    <button name="action_download" type="object" string="Download" invisible="status != 'generated'"/>
+                    <button name="action_download_zip" type="object" string="Download ZIP" invisible="status != 'generated'"/>
+                    <field name="status" widget="statusbar" statusbar_visible="draft,generated,error"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="framework"/>
+                            <field name="language"/>
+                            <field name="project_id"/>
+                            <field name="environment_id" domain="[('project_id', '=', project_id)]"/>
+                        </group>
+                        <group>
+                            <field name="suite_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="case_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="generated_at"/>
+                            <field name="created_by_id"/>
+                        </group>
+                    </group>
+                    <field name="notes" placeholder="Generator notes"/>
+                    <field name="error_message" readonly="1"/>
+                    <notebook>
+                        <page string="Generated Code">
+                            <field name="code" widget="ace" options="{'mode': 'javascript'}" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_qa_import_history_list" model="ir.ui.view">
+        <field name="name">qa.import.history.list</field>
+        <field name="model">qa.import.history</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="file_format"/>
+                <field name="mode"/>
+                <field name="total_rows"/>
+                <field name="created_count"/>
+                <field name="updated_count"/>
+                <field name="skipped_count"/>
+                <field name="error_count"/>
+                <field name="state" widget="badge"/>
+                <field name="user_id"/>
+                <field name="create_date"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_qa_import_history_form" model="ir.ui.view">
+        <field name="name">qa.import.history.form</field>
+        <field name="model">qa.import.history</field>
+        <field name="arch" type="xml">
+            <form string="Import History">
+                <header>
+                    <button name="action_download_errors" type="object" string="Download Error Report" invisible="not error_count"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="project_id"/>
+                            <field name="file_name"/>
+                            <field name="file_format"/>
+                            <field name="mode"/>
+                        </group>
+                        <group>
+                            <field name="total_rows"/>
+                            <field name="created_count"/>
+                            <field name="updated_count"/>
+                            <field name="skipped_count"/>
+                            <field name="error_count"/>
+                            <field name="state"/>
+                            <field name="user_id"/>
+                            <field name="duration"/>
+                        </group>
+                    </group>
+                    <field name="errors_json" readonly="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

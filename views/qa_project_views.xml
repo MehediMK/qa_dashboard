@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_qa_project" model="ir.actions.act_window">
+        <field name="name">Projects</field>
+        <field name="res_model">qa.project</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first QA project</p>
+            <p>Group websites, environments, modules, suites, test cases and defects.</p>
+        </field>
+    </record>
+
+    <record id="view_qa_project_list" model="ir.ui.view">
+        <field name="name">qa.project.list</field>
+        <field name="model">qa.project</field>
+        <field name="arch" type="xml">
+            <list string="QA Projects" decoration-danger="health == 'red'" decoration-warning="health == 'amber'" decoration-success="health == 'green'">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="owner_id" widget="many2one_avatar_user"/>
+                <field name="qa_lead_id" widget="many2one_avatar_user"/>
+                <field name="status" widget="badge" decoration-info="status == 'planning'" decoration-success="status == 'active'" decoration-warning="status == 'on_hold'"/>
+                <field name="health" widget="badge"/>
+                <field name="case_count" string="Cases"/>
+                <field name="open_bug_count" string="Open Bugs"/>
+                <field name="pass_rate" widget="progressbar"/>
+                <field name="last_run_date"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_qa_project_form" model="ir.ui.view">
+        <field name="name">qa.project.form</field>
+        <field name="model">qa.project</field>
+        <field name="arch" type="xml">
+            <form string="QA Project">
+                <header>
+                    <button name="action_health_check" type="object" string="Run Health Checks" class="btn-secondary"/>
+                    <field name="status" widget="statusbar" statusbar_visible="planning,active,on_hold,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_websites" type="object" class="oe_stat_button" icon="fa-globe">
+                            <field name="website_count" widget="statinfo" string="Websites"/>
+                        </button>
+                        <button name="action_open_modules" type="object" class="oe_stat_button" icon="fa-cubes">
+                            <field name="module_count" widget="statinfo" string="Modules"/>
+                        </button>
+                        <button name="action_open_cases" type="object" class="oe_stat_button" icon="fa-list-check">
+                            <field name="case_count" widget="statinfo" string="Test Cases"/>
+                        </button>
+                        <button name="action_open_runs" type="object" class="oe_stat_button" icon="fa-play">
+                            <field name="run_count" widget="statinfo" string="Runs"/>
+                        </button>
+                        <button name="action_open_bugs" type="object" class="oe_stat_button" icon="fa-bug">
+                            <field name="open_bug_count" widget="statinfo" string="Open Bugs"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1><field name="name" placeholder="Project name"/></h1>
+                        <h2><field name="code" placeholder="Reference"/></h2>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="owner_id" widget="many2one_avatar_user"/>
+                            <field name="qa_lead_id" widget="many2one_avatar_user"/>
+                            <field name="team_ids" widget="many2many_tags"/>
+                            <field name="health"/>
+                            <field name="pass_rate"/>
+                        </group>
+                        <group>
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                            <field name="last_run_date"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description">
+                            <field name="description" placeholder="Project scope, goals and quality objectives..."/>
+                        </page>
+                        <page string="Websites">
+                            <field name="website_ids">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="base_url"/>
+                                    <field name="website_type"/>
+                                    <field name="health_status"/>
+                                    <field name="active"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Environments">
+                            <field name="environment_ids">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="env_type"/>
+                                    <field name="base_url"/>
+                                    <field name="status"/>
+                                    <field name="active"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Modules">
+                            <field name="module_ids">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="code"/>
+                                    <field name="owner_id"/>
+                                    <field name="case_count"/>
+                                    <field name="coverage"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Members">
+                            <field name="membership_ids">
+                                <list editable="bottom">
+                                    <field name="user_id" widget="many2one_avatar_user"/>
+                                    <field name="role"/>
+                                    <field name="allocation"/>
+                                    <field name="active"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Test Suites">
+                            <field name="suite_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="code"/>
+                                    <field name="module_id"/>
+                                    <field name="priority"/>
+                                    <field name="case_count"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Recent Runs">
+                            <field name="test_run_ids">
+                                <list>
+                                    <field name="reference"/>
+                                    <field name="run_type"/>
+                                    <field name="status"/>
+                                    <field name="pass_rate"/>
+                                    <field name="started_at"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Attachments">
+                            <field name="attachment_ids" widget="many2many_binary"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_qa_project_search" model="ir.ui.view">
+        <field name="name">qa.project.search</field>
+        <field name="model">qa.project</field>
+        <field name="arch" type="xml">
+            <search string="Search Projects">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="owner_id"/>
+                <field name="qa_lead_id"/>
+                <filter name="active_projects" string="Active" domain="[('status', '=', 'active')]"/>
+                <filter name="my_projects" string="My Projects" domain="['|', ('owner_id', '=', uid), ('member_user_ids', 'in', [uid])]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                    <filter name="group_owner" string="Owner" context="{'group_by': 'owner_id'}"/>
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>

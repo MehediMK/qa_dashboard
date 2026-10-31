@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_qa_suite" model="ir.actions.act_window">
+        <field name="name">Test Suites</field>
+        <field name="res_model">qa.test.suite</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_qa_suite_list" model="ir.ui.view">
+        <field name="name">qa.test.suite.list</field>
+        <field name="model">qa.test.suite</field>
+        <field name="arch" type="xml">
+            <list string="Test Suites">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="project_id"/>
+                <field name="module_id"/>
+                <field name="engineer_id" widget="many2one_avatar_user"/>
+                <field name="priority" widget="priority"/>
+                <field name="suite_type"/>
+                <field name="case_count"/>
+                <field name="automated_count"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_qa_suite_form" model="ir.ui.view">
+        <field name="name">qa.test.suite.form</field>
+        <field name="model">qa.test.suite</field>
+        <field name="arch" type="xml">
+            <form string="Test Suite">
+                <header>
+                    <button name="action_new_run" type="object" string="New Test Run" class="btn-primary"/>
+                    <button name="action_open_cases" type="object" string="Open Test Cases" class="btn-secondary"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                        <h2><field name="code"/></h2>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="project_id"/>
+                            <field name="module_id" domain="[('project_id', '=', project_id)]"/>
+                            <field name="engineer_id" widget="many2one_avatar_user"/>
+                            <field name="suite_type"/>
+                            <field name="priority"/>
+                        </group>
+                        <group>
+                            <field name="case_count"/>
+                            <field name="automated_count"/>
+                            <field name="active"/>
+                            <field name="tag_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Test Cases">
+                            <field name="case_ids">
+                                <list>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="test_type"/>
+                                    <field name="priority" widget="priority"/>
+                                    <field name="state"/>
+                                    <field name="automation_status"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Description">
+                            <field name="description"/>
+                        </page>
+                        <page string="Requirements">
+                            <field name="requirement_ids" widget="many2many_tags"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_qa_suite_search" model="ir.ui.view">
+        <field name="name">qa.test.suite.search</field>
+        <field name="model">qa.test.suite</field>
+        <field name="arch" type="xml">
+            <search string="Search Suites">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="project_id"/>
+                <field name="module_id"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_project" string="Project" context="{'group_by': 'project_id'}"/>
+                    <filter name="group_module" string="Module" context="{'group_by': 'module_id'}"/>
+                    <filter name="group_type" string="Suite Type" context="{'group_by': 'suite_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>

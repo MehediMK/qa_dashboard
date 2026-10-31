@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_qa_bulk_operation" model="ir.actions.act_window">
+        <field name="name">Bulk Operation</field>
+        <field name="res_model">qa.bulk.operation</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="model_qa_test_case"/>
+        <field name="binding_view_types">list</field>
+    </record>
+
+    <record id="view_qa_bulk_operation_form" model="ir.ui.view">
+        <field name="name">qa.bulk.operation.form</field>
+        <field name="model">qa.bulk.operation</field>
+        <field name="arch" type="xml">
+            <form string="Bulk Operation">
+                <header>
+                    <button name="action_apply" type="object" string="Apply" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="model_name"/>
+                            <field name="operation"/>
+                            <field name="record_ids"/>
+                        </group>
+                        <group>
+                            <field name="engineer_id" invisible="operation != 'assign_engineer'"/>
+                            <field name="developer_id" invisible="operation != 'assign_developer'"/>
+                            <field name="priority" invisible="operation != 'set_priority'"/>
+                            <field name="case_state" invisible="operation != 'set_state' or model_name != 'qa.test.case'"/>
+                            <field name="bug_state" invisible="operation != 'set_state' or model_name != 'qa.bug'"/>
+                            <field name="affected_count"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">When launched from a list selection, the selected records are used automatically.</p>
+                </sheet>
+                <footer>
+                    <button name="action_apply" type="object" string="Apply" class="btn-primary"/>
+                    <button special="cancel" string="Close" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

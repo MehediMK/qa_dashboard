@@ -35,6 +35,8 @@ $qa-indigo: #4f46e5;
     --qa-indigo: #{$qa-indigo};
 
     min-height: 100%;
+    height: auto;
+    overflow: visible;
     padding: 18px 22px 36px;
     background:
         radial-gradient(circle at 8% -10%, rgba(79, 70, 229, 0.12), transparent 42%),

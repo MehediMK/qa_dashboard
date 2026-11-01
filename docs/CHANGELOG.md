@@ -86,9 +86,10 @@ Format: date — module version — summary.
 - No business logic, model, security rule or UI behaviour was changed by this
   documentation work. Two small compatibility fixes were required for Odoo 19:
   the Owl client-action props (`state`, `resId`, `globalState`) in
-  `static/src/dashboard/dashboard.js`, and a layout rule
-  (`height: auto; overflow: visible`) in `static/src/scss/qa_dashboard.scss` so
-  the dashboard scrolls correctly inside the Odoo 19 action container.
+  `static/src/dashboard/dashboard.js`, and a scroll container in
+  `static/src/xml/dashboard.xml` plus its padding/overflow rules in
+  `static/src/scss/qa_dashboard.scss`, because Odoo's `.o_action` root is
+  `overflow: hidden` and clipped the dashboard content.
 - The existing `docs/AI_CONTEXT.md` was preserved.
 
 ## Template for future entries

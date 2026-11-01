@@ -35,9 +35,6 @@ $qa-indigo: #4f46e5;
     --qa-indigo: #{$qa-indigo};
 
     min-height: 100%;
-    height: auto;
-    overflow: visible;
-    padding: 18px 22px 36px;
     background:
         radial-gradient(circle at 8% -10%, rgba(79, 70, 229, 0.12), transparent 42%),
         radial-gradient(circle at 92% 0%, rgba(13, 148, 136, 0.10), transparent 38%),
@@ -46,6 +43,15 @@ $qa-indigo: #4f46e5;
 
     * {
         box-sizing: border-box;
+    }
+
+    // The action root (`.o_action`) is a non-scrolling flex column. The
+    // `.o_content` child is the scroll container, as in standard Odoo views.
+    > .o_content {
+        height: 100%;
+        padding: 18px 22px 36px;
+        overflow-y: auto;
+        overflow-x: hidden;
     }
 
     // ----------------------------------------------------------------
@@ -601,7 +607,9 @@ $qa-indigo: #4f46e5;
     }
 
     @media (max-width: 900px) {
-        padding: 14px;
+        > .o_content {
+            padding: 14px;
+        }
 
         .o_qa_grid_2 {
             grid-template-columns: minmax(0, 1fr);
